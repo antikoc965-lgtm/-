@@ -3,292 +3,912 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Дроп и Барыги</title>
+  <title>ПерекупOS X</title>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg: #07080c;
+      --card: rgba(24, 27, 36, 0.92);
+      --card2: rgba(36, 40, 54, 0.92);
+      --line: rgba(255, 255, 255, 0.1);
+      --text: #f7f8fc;
+      --muted: #939bb0;
+      --green: #30d158;
+      --blue: #0a84ff;
+      --red: #ff453a;
+      --amber: #ffd60a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 16px;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #111318;
-      color: #f2f4f8;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #1d2438, #040507 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 6px;
     }
-    .wrap { max-width: 460px; margin: 0 auto; }
-    .bar, .card {
-      background: #1b1f28;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+    .iphonex {
+      width: 100%;
+      max-width: 412px;
+      min-height: calc(100dvh - 12px);
+      border-radius: 42px;
+      border: 3px solid #2b2f3c;
+      background:
+        radial-gradient(120% 45% at 20% 0%, rgba(10, 132, 255, 0.22), transparent 55%),
+        radial-gradient(90% 40% at 90% 10%, rgba(48, 209, 88, 0.15), transparent 55%),
+        var(--bg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
-    .bar {
+    .top-x {
+      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      padding: 10px 18px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
-    .meta { font-size: 13px; color: #a7b0c0; margin-top: 4px; }
-    .price { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }
-    .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .notch {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 146px;
+      height: 24px;
+      background: #020305;
+      border-radius: 0 0 16px 16px;
+    }
+        .screen { flex: 1; padding: 8px 13px 14px; overflow-y: auto; }
+    .hidden { display: none !important; }
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    h2, h3 { margin: 0; letter-spacing: -0.02em; }
+    .muted { color: var(--muted); font-size: 12px; }
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card2);
+      color: var(--text);
+      font-size: 15px;
+      padding: 11px 12px;
+      outline: none;
+    }
     button {
       border: 0;
-      border-radius: 10px;
-      background: #2c3342;
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
       padding: 10px 12px;
-      flex: 1;
+      color: var(--text);
+      background: var(--card2);
     }
-    button:disabled { opacity: 0.4; }
-    .green { background: #2ea043; }
-    .amber { background: #b87314; }
-    .msg { min-height: 20px; margin: 8px 0 10px; font-size: 14px; color: #9ecbff; }
-    .item {
-      border-top: 1px solid #282e3b;
-      padding-top: 10px;
-      margin-top: 10px;
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.38; }
+    .g { background: var(--green); color: #04170a; }
+    .b { background: var(--blue); color: #fff; }
+    .r { background: rgba(255, 69, 58, 0.22); color: #ff9c96; }
+    .a { background: rgba(255, 214, 10, 0.2); color: #ffe66d; }
+    .cities, .apps, .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .city-btn { text-align: left; border: 1px solid var(--line); margin-top: 2px; }
+    .city-btn.active { border-color: var(--green); background: rgba(48, 209, 88, 0.16); }
+    .cash { font-size: 29px; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .cash.neg { color: var(--red); }
+    .app-tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 13px 11px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .item:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .app-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .sm { padding: 7px 10px; font-size: 12px; border-radius: 11px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab { padding: 7px 11px; border-radius: 999px; font-size: 12px; }
+    .tab.active { background: var(--text); color: #07080c; }
+    .ad { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-align: left; padding: 0; }
+    .ad-pic { height: 112px; display: grid; place-items: center; background: radial-gradient(circle at 30% 20%, #2c344a, #12151f); }
+    .ad-body { padding: 9px; display: flex; flex-direction: column; gap: 3px; }
+    .ad-price { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .ad-title { font-size: 12px; font-weight: 600; min-height: 30px; }
+    .tags { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 9px 0; }
+    .tag-btn { border: 1px solid var(--line); text-align: left; padding: 9px 10px; font-size: 12px; }
+    .tag-btn.ok { border-color: var(--green); background: rgba(48, 209, 88, 0.16); color: #8ff5ad; }
+    .tag-btn.bad { border-color: var(--red); background: rgba(255, 69, 58, 0.22); color: #ff8a82; }
+    .fake-banner {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 69, 58, 0.2);
+      border: 1px solid var(--red);
+      color: var(--red);
+      font-weight: 900;
+      text-align: center;
+      margin: 8px 0;
+    }
+    .chat-box { display: flex; flex-direction: column; min-height: 66dvh; }
+    .chat-log { flex: 1; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; max-height: 44dvh; margin: 8px 0; }
+    .bub { max-width: 86%; padding: 9px 12px; border-radius: 16px; font-size: 13px; line-height: 1.32; }
+    .bub.other { align-self: flex-start; background: var(--card2); }
+    .bub.me { align-self: flex-end; background: var(--blue); color: #fff; }
+    .row { display: flex; gap: 7px; }
+    .row > * { flex: 1; }
+    .rank { display: flex; justify-content: space-between; padding: 9px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); margin-bottom: 6px; font-size: 13px; }
+    .rank.me { border-color: var(--green); background: rgba(48, 209, 88, 0.16); }
+    .home-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 10px;
+      border-top: 1px solid var(--line);
+      background: rgba(8, 9, 14, 0.9);
+    }
+    .home-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      padding: 0;
+      background: radial-gradient(circle at 30% 30%, #2a2f3d, #11131a);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 0 0 3px #07080c;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="bar">
-      <strong>Аукцион шмоток</strong>
-      <span>Баланс: <strong id="cash">2500</strong> ₽</span>
+  <div class="iphonex">
+    <div class="top-x">
+      <span id="st-msk">--:--</span>
+      <div class="notch"></div>
+      <strong id="st-cash">45 000 ₽</strong>
     </div>
 
-    <div class="card">
-      <div class="bar" style="padding:0;margin:0 0 6px;background:none;">
-        <strong id="lot-name">—</strong>
-        <span>Таймер: <strong id="timer">20</strong>с</span>
+    <main id="scr-setup" class="screen">
+      <div class="glass">
+        <h2>Создай профиль</h2>
+        <div class="muted" style="margin:4px 0 10px;">Ник — максимум 30 символов (буквы, цифры, знаки)</div>
+        <input id="nick-input" maxlength="30" placeholder="Например: perecup_777">
+        <div class="muted" style="margin-top:6px;">Символов: <span id="nick-len">0</span>/30</div>
       </div>
-      <div class="meta" id="lot-meta">—</div>
-      <div class="price"><span id="bid">0</span> ₽</div>
-      <div class="meta">Лидер: <strong id="leader">—</strong></div>
-      <div class="row">
-        <button data-add="50">+50</button>
-        <button data-add="150">+150</button>
-        <button data-add="300">+300</button>
-      </div>
-    </div>
 
-    <div id="msg" class="msg"></div>
-
-    <div class="card">
-      <div class="bar" style="padding:0;margin:0 0 8px;background:none;">
-        <strong>Барыга: <span id="buyer-name">—</span></strong>
-        <button id="next-buyer" style="flex:0 0 auto;padding:6px 10px;font-size:13px;">Другой</button>
+      <div class="glass">
+        <h3>Где стартуешь?</h3>
+        <div class="muted" style="margin:4px 0 8px;">От города зависят объявления и билеты РДЖ</div>
+        <div id="setup-cities" class="cities"></div>
       </div>
-      <div class="meta" id="buyer-meta">—</div>
-      <div id="inv" style="margin-top:10px;"></div>
+
+      <button id="start-btn" class="g" style="width:100%;padding:13px;" disabled>Войти в iPhone</button>
+    </main>
+
+    <main id="scr-home" class="screen hidden">
+      <div class="glass">
+        <div class="muted" id="home-nick">—</div>
+        <div class="cash" id="home-cash">45 000 ₽</div>
+        <div class="muted" id="home-loc" style="margin-top:4px;">—</div>
+      </div>
+
+      <div class="apps">
+        <button class="app-tile" data-open="avito">
+          <div class="app-ico" style="background:linear-gradient(145deg,#34d399,#16a34a);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="8.5" cy="9.5" r="3.5" fill="#fff"/>
+              <circle cx="16.5" cy="8.5" r="2.5" fill="#d9f99d"/>
+              <circle cx="15" cy="16" r="4" fill="#052e16"/>
+            </svg>
+          </div>
+          <strong>Авито</strong>
+          <div class="muted">Лента, продажа, чаты</div>
+        </button>
+
+        <button class="app-tile" data-open="bag">
+          <div class="app-ico" style="background:linear-gradient(145deg,#38bdf8,#2563eb);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="6" y="2.5" width="12" height="19" rx="3" stroke="#fff" stroke-width="2.2"/>
+              <circle cx="12" cy="18" r="1.2" fill="#fff"/>
+            </svg>
+          </div>
+          <strong>Мои телефоны</strong>
+          <div class="muted">Склад и выставление</div>
+        </button>
+
+        <button class="app-tile" data-open="rdz">
+          <div class="app-ico" style="background:linear-gradient(145deg,#fb7185,#dc2626);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="5" y="4" width="14" height="13" rx="3" stroke="#fff" stroke-width="2"/>
+              <path d="M8 17L6 20M16 17L18 20M8 11H16" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <strong>РДЖ</strong>
+          <div class="muted">Поезда по городам</div>
+        </button>
+
+        <button class="app-tile" data-open="rating">
+          <div class="app-ico" style="background:linear-gradient(145deg,#fde047,#d97706);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M4 18L6 8L12 13L18 8L20 18H4Z" stroke="#1f1402" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <strong>Рейтинг</strong>
+          <div class="muted">Живые игроки</div>
+        </button>
+
+        <button class="app-tile" data-open="bank">
+          <div class="app-ico" style="background:linear-gradient(145deg,#4ade80,#0f766e);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M3 10L12 5L21 10M5 10V18M12 10V18M19 10V18M3 19H21" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <strong>Банк</strong>
+          <div class="muted">Баланс и кредиты</div>
+        </button>
+
+        <button class="app-tile" data-open="tasks">
+          <div class="app-ico" style="background:linear-gradient(145deg,#c084fc,#7c3aed);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12L9.5 16.5L19 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <strong>Задания</strong>
+          <div class="muted">Цели и награды</div>
+        </button>
+      </div>
+    </main>
+
+    <main id="scr-avito" class="screen hidden">
+      <div class="bar">
+        <strong id="avito-city">Авито</strong>
+        <span class="muted" id="feed-count">0/50</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-avtab="feed">Лента</button>
+        <button class="tab" data-avtab="chats">Чаты (<span id="chats-count">0</span>)</button>
+        <button class="tab" data-cat="phone">Телефоны</button>
+        <button class="tab" data-cat="clothes">Шмотки</button>
+      </div>
+
+      <div id="avito-grid" class="grid2"></div>
+
+      <div id="avito-detail" class="glass hidden">
+        <div class="bar" style="margin-bottom:6px;">
+          <strong id="det-title">—</strong>
+          <button class="sm" id="det-back">Назад</button>
+        </div>
+        <div id="det-pic" class="ad-pic" style="border-radius:14px;margin-bottom:9px;"></div>
+        <div class="ad-price" id="det-price">0 ₽</div>
+        <div class="muted" id="det-market" style="margin:3px 0 8px;">—</div>
+        <div id="det-desc" style="font-size:13px;line-height:1.35;margin-bottom:8px;"></div>
+        <div class="glass" style="padding:10px;margin-bottom:8px;">
+          <strong style="font-size:12px;">Минусы</strong>
+          <div id="det-cons" class="muted" style="margin-top:4px;line-height:1.35;"></div>
+        </div>
+        <button id="unlock-check" class="a" style="width:100%;">Проверить за 2 000 ₽</button>
+        <div id="det-check-wrap" class="hidden">
+          <div class="muted" id="det-taps-left" style="margin-top:8px;">Нажатий: 0/5</div>
+          <div id="det-tags" class="tags"></div>
+          <div id="det-probe" class="muted" style="margin-top:4px;"></div>
+        </div>
+        <div id="det-fake" class="fake-banner hidden">ПАЛЬ</div>
+        <button id="open-deal" class="g" style="width:100%;margin-top:8px;">Купить · открыть чат</button>
+      </div>
+
+      <div id="avito-chats-list" class="hidden"></div>
+
+      <div id="avito-chat-full" class="glass chat-box hidden">
+        <div class="bar" style="margin-bottom:4px;">
+          <strong id="chat-title">—</strong>
+          <button class="sm" id="chat-to-list">К чатам</button>
+        </div>
+        <div class="muted" id="chat-meta">—</div>
+        <div id="chat-log" class="chat-log"></div>
+        <div id="chat-buy-controls">
+          <div class="row" style="margin-bottom:7px;">
+            <button class="a sm" data-cut="0.9">−10%</button>
+            <button class="a sm" data-cut="0.8">−20%</button>
+            <button class="a sm" data-cut="0.65">−35%</button>
+          </div>
+          <div class="row" style="margin-bottom:7px;">
+            <input id="offer-input" type="number" placeholder="Своя цена ₽">
+            <button class="b" id="send-offer" style="flex:0 0 auto;">Сказать</button>
+          </div>
+          <button class="g" id="buy-now" style="width:100%;">Оплатить и забрать</button>
+        </div>
+        <div id="chat-sell-controls" class="hidden">
+          <div class="row" style="margin-bottom:7px;">
+            <button class="a sm" id="ask-more">Накинуть +10%</button>
+            <button class="g sm" id="accept-buyer">Отдать сейчас</button>
+          </div>
+          <div class="row">
+            <input id="counter-input" type="number" placeholder="Твоя цена ₽">
+            <button class="b" id="send-counter" style="flex:0 0 auto;">Назвать</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <main id="scr-bag" class="screen hidden">
+      <div class="bar">
+        <strong>Мои телефоны и шмотки</strong>
+        <span class="muted" id="bag-count">0 шт</span>
+      </div>
+      <div id="bag-note" class="muted" style="margin-bottom:8px;"></div>
+      <div id="bag-list"></div>
+    </main>
+
+    <main id="scr-rdz" class="screen hidden">
+      <div class="bar">
+        <strong>РДЖ · Билеты</strong>
+        <span class="muted" id="rdz-from">—</span>
+      </div>
+      <div id="rdz-note" class="muted" style="margin-bottom:8px;">Чем дальше город, тем дороже билет</div>
+      <div id="rdz-list"></div>
+    </main>
+
+    <main id="scr-rating" class="screen hidden">
+      <div class="bar">
+        <strong>Рейтинг игроков</strong>
+        <span class="muted">Без ботов</span>
+      </div>
+      <div id="rating-list"></div>
+    </main>
+
+    <main id="scr-bank" class="screen hidden">
+      <div class="bar">
+        <strong>Банк</strong>
+        <span class="muted">Кредиты и долг</span>
+      </div>
+      <div id="bank-view"></div>
+    </main>
+
+    <main id="scr-tasks" class="screen hidden">
+      <div class="bar">
+        <strong>Задания</strong>
+        <span class="muted" id="tasks-done">0/4</span>
+      </div>
+      <div id="tasks-list"></div>
+    </main>
+
+    <div id="home-wrap" class="home-wrap hidden">
+      <button id="home-btn" class="home-circle" aria-label="В меню"></button>
     </div>
   </div>
 
   <script>
-    const LOTS = [
-      { brand: 'Balenciaga', name: 'Balenciaga Runner', base: 420, market: 780 },
-      { brand: 'Vetements', name: 'Vetements Total Fucking Darkness', base: 520, market: 960 },
-      { brand: 'Alyx', name: '1017 ALYX 9SM Rollercoaster Belt', base: 240, market: 460 },
-      { brand: 'Nike', name: 'Nike Air Max 95 OG', base: 210, market: 390 },
-      { brand: 'Number (N)ine', name: 'Number (N)ine School of Visual Comedy', base: 480, market: 890 },
+        const SAVE_KEY = 'perekup_os_x_v1';
+    const CITIES = [
+      { id: 'spb', name: 'Санкт-Петербург', km: 0, mult: 1.0 },
+      { id: 'msk', name: 'Москва', km: 650, mult: 1.08 },
+      { id: 'nn', name: 'Нижний Новгород', km: 1050, mult: 0.96 },
+      { id: 'kzn', name: 'Казань', km: 1450, mult: 0.94 },
+      { id: 'ekb', name: 'Екатеринбург', km: 2250, mult: 0.92 },
+      { id: 'nsk', name: 'Новосибирск', km: 3900, mult: 0.89 },
     ];
-
-    const BUYERS = [
-      { name: 'Скупщик у метро', fav: 'Nike', mult: 0.92, greedy: 0.12 },
-      { name: 'Архивщик', fav: 'Number (N)ine', mult: 1.02, greedy: 0.16 },
-      { name: 'Перекуп с Авито', fav: 'Balenciaga', mult: 0.96, greedy: 0.14 },
-      { name: 'Фанатик тяжёлого люкса', fav: 'Vetements', mult: 1.0, greedy: 0.15 },
+    const CATALOG = [
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 16, 128 ГБ', market: 79000, col: '#94a3b8', desc: 'Двойная вертикальная камера, корпус ровный.', cons: 'Мелкая риска у порта, коробка потёрта.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 16 Pro, 256 ГБ', market: 112000, col: '#d4c5b2', desc: 'Титан живой, eSIM ок, не тонул.', cons: 'Царапка на рамке, кабель не родной.' },
+      { cat: 'phone', kind: 'phone', name: 'Nothing Phone (3a), 128 ГБ', market: 27000, col: '#38bdf8', desc: 'Глифы светятся ровно, носился в чехле.', cons: 'Нет блока, потёртость у разъёма.' },
+      { cat: 'phone', kind: 'phone', name: 'Tecno Spark 20, 256 ГБ', market: 11500, col: '#a78bfa', desc: 'Брал как второй аппарат, связь держит.', cons: 'АКБ 84%, царапина на плёнке.' },
+      { cat: 'phone', kind: 'phone', name: 'Infinix Hot 40 Pro, 256 ГБ', market: 12000, col: '#c084fc', desc: 'Экран без выгораний, комплект почти весь.', cons: 'Мятый угол коробки, чек выцвел.' },
+      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga Runner Graffiti', market: 48000, col: '#ff6b6b', desc: 'Пара с рук, пыльник есть.', cons: 'Стёрта пятка, граффити поблёкло.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Vetements TFD Hoodie', market: 56000, col: '#a855f7', desc: 'Тяжёлый хлопок, садится оверсайзом.', cons: 'Катышки на манжетах.' },
+      { cat: 'clothes', kind: 'belt', name: '1017 ALYX 9SM Belt', market: 21000, col: '#ffd60a', desc: 'Кобра защёлкивается чётко.', cons: 'Сбита краска на пряжке.' },
+      { cat: 'clothes', kind: 'tee', name: 'Number (N)ine Archive Tee', market: 34000, col: '#34d399', desc: 'Архивный крой, принт мягкий.', cons: 'Выцвел ворот, микродырка у шва.' },
+      { cat: 'clothes', kind: 'shoe', name: 'Maison Margiela Replica', market: 39000, col: '#60a5fa', desc: 'Замша живая, шнурки родные.', cons: 'Залом на мыске.' },
     ];
-
+    const BUYER_NICKS = ['скуп_рядом', 'заберу_сегодня', 'перекуп_центр', 'ищу_себе', 'торг_быстрый'];
     const state = {
-      cash: 2500,
-      lot: null,
-      bid: 0,
-      leader: 'Стартовая',
-      timeLeft: 20,
-      buyerIdx: 0,
-      inventory: [],
-      nextId: 1,
-      busy: false,
+      nick: '', cityId: '', cash: 45000, screen: 'setup',
+      avTab: 'feed', cat: 'all', ads: [], detailId: null,
+      chats: [], activeChatId: null, bag: [], nextId: 1,
+      loan: null, stats: { bought: 0, listed: 0, sold: 0, trips: 0 },
+      claimed: {},
     };
-
-    function setMsg(text) {
-      document.getElementById('msg').textContent = text;
+    const fmt = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
+    const getCity = (id = state.cityId) => CITIES.find((c) => c.id === id) || CITIES[0];
+    const ticketCost = (a, b) => (a === b ? 0 : Math.round(900 + Math.abs(getCity(a).km - getCity(b).km) * 2.4));
+    function saveGame() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
     }
-
-    function currentBuyer() {
-      return BUYERS[state.buyerIdx];
-    }
-
-    function calcOffer(item, buyer) {
-      const bonus = item.brand === buyer.fav ? 1.18 : 1;
-      const push = 1 + item.haggled * 0.08;
-      return Math.round(item.market * buyer.mult * bonus * push);
-    }
-
-    function spawnLot() {
-      const pick = LOTS[Math.floor(Math.random() * LOTS.length)];
-      state.lot = { ...pick };
-      state.bid = pick.base;
-      state.leader = 'Зал';
-      state.timeLeft = 20;
-      render();
-    }
-
-    function placeBid(add) {
-      if (!state.lot || state.timeLeft <= 0) return;
-      const next = state.bid + add;
-      if (next > state.cash) {
-        setMsg('Не хватает денег на ставку');
-        return;
-      }
-      state.bid = next;
-      state.leader = 'Ты';
-      setMsg(`Твоя ставка: ${next} ₽`);
-      render();
-    }
-
-    function botStep() {
-      if (!state.lot || state.timeLeft <= 1) return;
-      if (state.leader !== 'Ты' && Math.random() < 0.65) return;
-      const cap = Math.round(state.lot.market * (0.85 + Math.random() * 0.25));
-      if (state.bid >= cap) return;
-      if (Math.random() > 0.34) return;
-      const step = [50, 100, 150][Math.floor(Math.random() * 3)];
-      state.bid += step;
-      state.leader = ['Барыга', 'Коллекционер', 'Школьник'][Math.floor(Math.random() * 3)];
-      setMsg(`${state.leader} перебил: ${state.bid} ₽`);
-    }
-
-    function finishLot() {
-      if (state.leader === 'Ты') {
-        if (state.cash >= state.bid) {
-          state.cash -= state.bid;
-          state.inventory.push({
-            id: state.nextId++,
-            brand: state.lot.brand,
-            name: state.lot.name,
-            paid: state.bid,
-            market: state.lot.market,
-            haggled: 0,
-            locked: false,
-          });
-          setMsg(`Забрал ${state.lot.name} за ${state.bid} ₽`);
-        } else {
-          setMsg('Не хватило баланса при закрытии лота');
-        }
-      } else {
-        setMsg(`Лот ушёл: ${state.leader} (${state.bid} ₽)`);
-      }
-      spawnLot();
-    }
-
-    function haggle(id) {
-      if (state.busy) return;
-      state.busy = true;
+    function loadGame() {
       try {
-        const item = state.inventory.find((x) => x.id === id);
-        if (!item || item.locked) return;
-        const buyer = currentBuyer();
-        const failChance = buyer.greedy + item.haggled * 0.22;
-        if (Math.random() < failChance) {
-          item.locked = true;
-          setMsg(`${buyer.name} упёрся — цена заморожена`);
-        } else {
-          item.haggled += 1;
-          setMsg(`Дожал +8%: ${calcOffer(item, buyer)} ₽`);
-        }
-        render();
-      } finally {
-        state.busy = false;
-      }
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') Object.assign(state, parsed);
+      } catch (_) {}
     }
-
-    function sell(id) {
-      if (state.busy) return;
-      state.busy = true;
-      try {
-        const idx = state.inventory.findIndex((x) => x.id === id);
-        if (idx === -1) return;
-        const item = state.inventory[idx];
-        const offer = calcOffer(item, currentBuyer());
-        state.cash += offer;
-        state.inventory.splice(idx, 1);
-        const diff = offer - item.paid;
-        setMsg(`Продал за ${offer} ₽ (${diff >= 0 ? '+' : ''}${diff} ₽)`);
-        render();
-      } finally {
-        state.busy = false;
-      }
-    }
-
-    function render() {
-      const buyer = currentBuyer();
-      document.getElementById('cash').textContent = String(state.cash);
-      document.getElementById('lot-name').textContent = state.lot.name;
-      document.getElementById('lot-meta').textContent =
-        `${state.lot.brand} · Рынок ~${state.lot.market} ₽`;
-      document.getElementById('timer').textContent = String(state.timeLeft);
-      document.getElementById('bid').textContent = String(state.bid);
-      document.getElementById('leader').textContent = state.leader;
-
-      document.querySelectorAll('button[data-add]').forEach((btn) => {
-        const add = Number(btn.dataset.add);
-        btn.disabled = state.bid + add > state.cash;
+    function updateMskClock() {
+      const el = document.getElementById('st-msk');
+      if (!el) return;
+      el.textContent = new Date().toLocaleTimeString('ru-RU', {
+        timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit',
       });
-
-      document.getElementById('buyer-name').textContent = buyer.name;
-      document.getElementById('buyer-meta').textContent = `Доплачивает за ${buyer.fav}`;
-
-      const invEl = document.getElementById('inv');
-      if (!state.inventory.length) {
-        invEl.innerHTML = '<div class="meta">Шмоток нет — забери лот на аукционе</div>';
+    }
+    function itemIcon(kind, col) {
+      if (kind === 'iphone16') {
+        return `<svg width="96" height="94" viewBox="0 0 96 94" fill="none">
+          <rect x="6" y="7" width="38" height="80" rx="9" fill="#181b24" stroke="${col}" stroke-width="2.2"/>
+          <rect x="11" y="12" width="12" height="25" rx="6" fill="#090b10" stroke="${col}" stroke-width="1.4"/>
+          <circle cx="17" cy="19" r="4.2" fill="#111827" stroke="#64748b" stroke-width="1.3"/>
+          <circle cx="17" cy="19" r="1.7" fill="#38bdf8"/>
+          <circle cx="17" cy="30" r="4.2" fill="#111827" stroke="#64748b" stroke-width="1.3"/>
+          <circle cx="17" cy="30" r="1.7" fill="#38bdf8"/>
+          <circle cx="28" cy="21" r="2" fill="#fef3c7"/>
+          <path d="M25.5 47C23.7 47 22.8 48.2 21.8 48.2C20.8 48.2 19.7 47 18.4 47C16.5 47 15 48.7 15 51.3C15 54.4 17.3 58 19 58C19.9 58 20.6 57.4 21.7 57.4C22.8 57.4 23.4 58 24.4 58C26.1 58 28.2 54.6 28.2 52.8C26.6 52.1 26.3 49.9 27.9 49C27.2 47.7 26.3 47 25.5 47Z" fill="#e2e8f0"/>
+          <path d="M22.2 46.2C22.2 44.8 23.3 43.6 24.6 43.5C24.7 44.9 23.6 46.1 22.2 46.2Z" fill="#e2e8f0"/>
+          <rect x="52" y="7" width="38" height="80" rx="9" fill="#0b1020" stroke="${col}" stroke-width="2.2"/>
+          <rect x="64" y="12" width="14" height="4" rx="2" fill="#020305"/>
+          <text x="71" y="45" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">9:41</text>
+          <line x1="57" y1="62" x2="84" y2="57" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+        </svg>`;
+      }
+      if (kind === 'phone') return `<svg width="60" height="80" viewBox="0 0 64 84" fill="none"><rect x="12" y="4" width="40" height="76" rx="9" fill="#0f172a" stroke="${col}" stroke-width="2.5"/><rect x="25" y="9" width="14" height="3.5" rx="2" fill="${col}"/><circle cx="24" cy="24" r="4" fill="${col}"/><circle cx="35" cy="24" r="4" fill="${col}"/><text x="32" y="54" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">9:41</text></svg>`;
+      if (kind === 'shoe') return `<svg width="84" height="58" viewBox="0 0 86 60" fill="none"><path d="M12 38L24 18L37 26C45 30 56 29 68 33C74 35 76 41 74 45H12V38Z" fill="#111827" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 45H76V50C76 52 74 53 72 53H14C11 53 10 51 10 49V45Z" fill="${col}"/></svg>`;
+      if (kind === 'hoodie') return `<svg width="74" height="70" viewBox="0 0 78 74" fill="none"><path d="M27 12C27 7 51 7 51 12L66 24L60 36L53 31V64H25V31L18 36L12 24L27 12Z" fill="#111827" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><rect x="30" y="44" width="18" height="10" rx="3" stroke="${col}" stroke-width="2"/></svg>`;
+      if (kind === 'belt') return `<svg width="82" height="56" viewBox="0 0 84 58" fill="none"><rect x="8" y="22" width="68" height="14" rx="7" fill="#111827" stroke="${col}" stroke-width="2.5"/><rect x="31" y="17" width="22" height="24" rx="4" fill="${col}"/><rect x="38" y="23" width="8" height="12" rx="2" fill="#111827"/></svg>`;
+      return `<svg width="74" height="68" viewBox="0 0 78 72" fill="none"><path d="M26 14L39 20L52 14L67 24L59 36L52 31V62H26V31L19 36L11 24L26 14Z" fill="#111827" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+                                                     }
+        function addIncome(amount) {
+      let net = Math.round(amount);
+      if (state.loan && Date.now() > state.loan.dueAt && state.loan.left > 0) {
+        const take = Math.min(state.loan.left, Math.max(100, Math.round(net * 0.6)));
+        state.loan.left -= take;
+        net -= take;
+        if (state.loan.left <= 0) state.loan = null;
+      }
+      state.cash += net;
+      return net;
+    }
+    function checkLoanPenalty() {
+      if (!state.loan || state.loan.penalized || Date.now() <= state.loan.dueAt) return;
+      state.loan.penalized = true;
+      state.cash -= state.loan.left;
+    }
+    function makeAd(city = getCity()) {
+      const tpl = CATALOG[Math.floor(Math.random() * CATALOG.length)];
+      const ask = Math.round((tpl.market * city.mult * (0.64 + Math.random() * 0.32)) / 100) * 100;
+      const floor = Math.round((ask * (0.76 + Math.random() * 0.13)) / 100) * 100;
+      const fake = Math.random() < (tpl.cat === 'clothes' ? 0.36 : 0.24);
+      const probes = tpl.cat === 'phone'
+        ? [
+            { label: 'Экран', kind: 'line' },
+            { label: 'Камера', kind: 'line' },
+            { label: 'IMEI лотка', kind: 'tag' },
+            { label: 'Пломбы', kind: 'tag' },
+          ]
+        : [
+            { label: 'Шейная бирка', kind: 'tag' },
+            { label: 'Вош-тег', kind: 'tag' },
+            { label: 'Шов', kind: 'tag' },
+            { label: 'Бокс / чек', kind: 'tag' },
+          ];
+      const badIdx = fake ? Math.floor(Math.random() * probes.length) : -1;
+      const lineIdx = tpl.cat === 'phone' ? Math.floor(Math.random() * 2) : -1;
+      return {
+        id: state.nextId++, ...tpl, city: city.name, ask, floor, fake,
+        paidCheck: false, taps: 0, probeMsg: '',
+        probes: probes.map((p, idx) => ({
+          ...p,
+          bad: idx === badIdx,
+          line: idx === lineIdx ? (Math.random() < 0.5 ? 'hair' : 'crack') : '',
+          seen: false,
+        })),
+      };
+    }
+    function fillAds(reset = false) {
+      const city = getCity();
+      if (reset) { state.ads = []; state.detailId = null; }
+      while (state.ads.length < 50) state.ads.push(makeAd(city));
+    }
+    function openScreen(name) {
+      state.screen = name;
+      ['setup', 'home', 'avito', 'bag', 'rdz', 'rating', 'bank', 'tasks'].forEach((s) => {
+        document.getElementById(`scr-${s}`).classList.toggle('hidden', s !== name);
+      });
+      document.getElementById('home-wrap').classList.toggle('hidden', name === 'setup');
+      render();
+    }
+    function startDealChat(adId) {
+      let ch = state.chats.find((c) => c.side === 'buy' && c.adId === adId);
+      if (!ch) {
+        const ad = state.ads.find((a) => a.id === adId);
+        if (!ad) return;
+        ch = {
+          id: state.nextId++, side: 'buy', adId: ad.id, cat: ad.cat, kind: ad.kind,
+          name: ad.name, col: ad.col, market: ad.market, fake: ad.fake,
+          checkedFake: ad.probes.some((p) => p.seen && p.bad),
+          current: ad.ask, floor: ad.floor, lowballs: 0, closed: false, done: false,
+          log: [{ from: 'other', text: `Привет. Отдам за ${fmt(ad.ask)}, берёшь?` }],
+        };
+        state.chats.unshift(ch);
+      }
+      state.detailId = null;
+      state.avTab = 'chats';
+      state.activeChatId = ch.id;
+      saveGame();
+      renderAvito();
+    }
+    function sendOffer(offer) {
+      const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'buy');
+      if (!ch || ch.closed || ch.done || !offer || offer <= 0) return;
+      ch.log.push({ from: 'me', text: `Дам ${fmt(offer)}` });
+      if (offer >= ch.current) ch.log.push({ from: 'other', text: 'Ок, жми «Оплатить и забрать».' });
+      else if (offer < ch.floor * 0.88) {
+        ch.lowballs += 1;
+        if (ch.lowballs >= 2) { ch.closed = true; ch.log.push({ from: 'other', text: 'Не трать время. Всё, я ухожу.' }); }
+        else ch.log.push({ from: 'other', text: 'Совсем мало. Ещё раз — уйду.' });
+      } else if (offer >= ch.floor) {
+        ch.current = offer;
+        ch.log.push({ from: 'other', text: `По рукам за ${fmt(offer)}.` });
+      } else {
+        ch.lowballs += 1;
+        if (ch.lowballs >= 3) { ch.closed = true; ch.log.push({ from: 'other', text: 'Хватит ломать цену. Всё, я ухожу.' }); }
+        else {
+          ch.current = Math.max(ch.floor, Math.round(((ch.current + ch.floor) / 2) / 100) * 100);
+          ch.log.push({ from: 'other', text: `Ниже ${fmt(ch.current)} не скину.` });
+        }
+      }
+      saveGame();
+      renderAvito();
+    }
+    function buyFromChat() {
+      const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'buy');
+      if (!ch || ch.closed || ch.done) return;
+      if (state.cash < ch.current) {
+        ch.log.push({ from: 'other', text: 'На балансе не хватает.' });
+        return renderAvito();
+      }
+      state.cash -= ch.current;
+      ch.done = true;
+      state.stats.bought += 1;
+      ch.log.push({ from: 'other', text: 'Сделка закрыта, вещь у тебя.' });
+      state.bag.push({
+        id: state.nextId++, cat: ch.cat, kind: ch.kind, name: ch.name, col: ch.col,
+        paid: ch.current, market: ch.market, fake: ch.fake, checked: ch.checkedFake,
+        fixed: false, listed: false,
+      });
+      state.ads = state.ads.filter((a) => a.id !== ch.adId);
+      saveGame();
+      render();
+    }
+    function listBagItem(itemId, askPrice) {
+      const it = state.bag.find((x) => x.id === itemId);
+      if (!it || it.listed || !askPrice || askPrice <= 0) return;
+      it.listed = true;
+      state.stats.listed += 1;
+      const buyer = BUYER_NICKS[Math.floor(Math.random() * BUYER_NICKS.length)];
+      const m = getCity().mult * (it.fixed ? 1.12 : 1) * (it.fake ? 0.78 : 1);
+      const maxPay = Math.max(1000, Math.round((it.market * m * (0.94 + Math.random() * 0.14)) / 100) * 100);
+      const firstBid = Math.min(askPrice, Math.max(500, Math.round((askPrice * (0.74 + Math.random() * 0.12)) / 100) * 100));
+      const ch = {
+        id: state.nextId++, side: 'sell', bagId: it.id, name: `${buyer} · ${it.name}`,
+        current: firstBid, maxPay, pushes: 0, closed: false, done: false,
+        log: [{ from: 'other', text: `Привет! За ${fmt(firstBid)} отдашь сегодня?` }],
+      };
+      state.chats.unshift(ch);
+      state.avTab = 'chats';
+      state.activeChatId = ch.id;
+      saveGame();
+      openScreen('avito');
+    }
+    function counterBuyer(targetPrice) {
+      const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'sell');
+      if (!ch || ch.closed || ch.done || !targetPrice || targetPrice <= 0) return;
+      ch.log.push({ from: 'me', text: `Меньше ${fmt(targetPrice)} не отдам` });
+      if (targetPrice <= ch.maxPay) {
+        ch.current = targetPrice;
+        ch.log.push({ from: 'other', text: `Ладно, беру за ${fmt(targetPrice)}. Жми «Отдать сейчас».` });
+      } else {
+        ch.pushes += 1;
+        if (ch.pushes >= 3 || targetPrice > ch.maxPay * 1.28) {
+          ch.closed = true;
+          const it = state.bag.find((x) => x.id === ch.bagId);
+          if (it) it.listed = false;
+          ch.log.push({ from: 'other', text: 'Дорого. Всё, я ухожу.' });
+        } else {
+          ch.current = Math.min(ch.maxPay, Math.round(((ch.current + ch.maxPay) / 2) / 100) * 100);
+          ch.log.push({ from: 'other', text: `Потолок ${fmt(ch.current)}, дороже не потяну.` });
+        }
+      }
+      saveGame();
+      renderAvito();
+    }
+    function acceptBuyer() {
+      const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'sell');
+      if (!ch || ch.closed || ch.done) return;
+      ch.done = true;
+      state.stats.sold += 1;
+      const got = addIncome(ch.current);
+      state.bag = state.bag.filter((x) => x.id !== ch.bagId);
+      ch.log.push({ from: 'other', text: `Забрал! На счёт упало ${fmt(got)}.` });
+      saveGame();
+      render();
+    }
+        function renderSetup() {
+      document.getElementById('setup-cities').innerHTML = CITIES.map((c) => `
+        <button class="city-btn ${state.cityId === c.id ? 'active' : ''}" data-city="${c.id}">
+          <div><strong>${c.name}</strong></div>
+          <div class="muted">${c.km === 0 ? 'База' : `${c.km} км`}</div>
+        </button>`).join('');
+      document.getElementById('start-btn').disabled = !(state.nick.trim().length > 0 && state.cityId);
+    }
+    function renderAvito() {
+      document.getElementById('avito-city').textContent = `Авито · ${getCity().name}`;
+      document.getElementById('feed-count').textContent = `${state.ads.length}/50`;
+      document.getElementById('chats-count').textContent = String(state.chats.length);
+      document.querySelectorAll('[data-avtab]').forEach((b) => b.classList.toggle('active', b.dataset.avtab === state.avTab));
+      document.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('active', state.avTab === 'feed' && b.dataset.cat === state.cat));
+      const grid = document.getElementById('avito-grid'), det = document.getElementById('avito-detail');
+      const chatsList = document.getElementById('avito-chats-list'), chatFull = document.getElementById('avito-chat-full');
+      [grid, det, chatsList, chatFull].forEach((el) => el.classList.add('hidden'));
+      if (state.avTab === 'chats') {
+        const ch = state.chats.find((c) => c.id === state.activeChatId);
+        if (!ch) {
+          chatsList.classList.remove('hidden');
+          chatsList.innerHTML = state.chats.length ? state.chats.map((c) => `
+            <button class="glass" style="width:100%;text-align:left;" data-open-chat="${c.id}">
+              <div class="bar" style="margin-bottom:4px;"><strong>${c.name}</strong><span>${fmt(c.current)}</span></div>
+              <div class="muted">${c.side === 'sell' ? 'Продажа · ' : 'Покупка · '}${c.done ? 'Закрыто' : c.closed ? 'Ушёл' : (c.log[c.log.length - 1]?.text || '')}</div>
+            </button>`).join('') : '<div class="glass muted">Чатов пока нет — открой вещь или выставь свою.</div>';
+          return;
+        }
+        chatFull.classList.remove('hidden');
+        document.getElementById('chat-title').textContent = ch.name;
+        document.getElementById('chat-meta').textContent = ch.done ? 'Сделка закрыта' : ch.closed ? 'Собеседник ушёл' : `Цена сейчас: ${fmt(ch.current)}`;
+        const log = document.getElementById('chat-log');
+        log.innerHTML = ch.log.map((m) => `<div class="bub ${m.from}">${m.text}</div>`).join('');
+        log.scrollTop = log.scrollHeight;
+        const locked = ch.closed || ch.done, isSell = ch.side === 'sell';
+        document.getElementById('chat-buy-controls').classList.toggle('hidden', isSell);
+        document.getElementById('chat-sell-controls').classList.toggle('hidden', !isSell);
+        if (isSell) {
+          document.getElementById('ask-more').disabled = locked;
+          document.getElementById('accept-buyer').disabled = locked;
+          document.getElementById('counter-input').disabled = locked;
+          document.getElementById('send-counter').disabled = locked;
+          document.getElementById('accept-buyer').textContent = `Отдать за ${fmt(ch.current)}`;
+        } else {
+          document.querySelectorAll('[data-cut]').forEach((b) => { b.disabled = locked; });
+          document.getElementById('offer-input').disabled = locked;
+          document.getElementById('send-offer').disabled = locked;
+          const buyBtn = document.getElementById('buy-now');
+          buyBtn.textContent = ch.done ? 'Уже куплено' : ch.closed ? 'Сделка сорвана' : `Оплатить и забрать · ${fmt(ch.current)}`;
+          buyBtn.disabled = locked || state.cash < ch.current;
+        }
         return;
       }
-
-      invEl.innerHTML = state.inventory.map((item) => {
-        const offer = calcOffer(item, buyer);
-        return `
-          <div class="item">
-            <strong>${item.name}</strong>
-            <div class="meta">Взял: ${item.paid} ₽ · Даёт: ${offer} ₽</div>
-            <div class="row">
-              <button class="amber" data-haggle="${item.id}" ${item.locked ? 'disabled' : ''}>Торг</button>
-              <button class="green" data-sell="${item.id}">Продать ${offer} ₽</button>
-            </div>
+      const ad = state.ads.find((a) => a.id === state.detailId);
+      if (ad) {
+        det.classList.remove('hidden');
+        document.getElementById('det-title').textContent = ad.name;
+        document.getElementById('det-pic').innerHTML = itemIcon(ad.kind, ad.col);
+        document.getElementById('det-price').textContent = fmt(ad.ask);
+        document.getElementById('det-market').textContent = `${ad.city} · Рынок ~${fmt(ad.market)}`;
+        document.getElementById('det-desc').textContent = ad.desc;
+        document.getElementById('det-cons').textContent = ad.cons;
+        const chkBtn = document.getElementById('unlock-check');
+        chkBtn.classList.toggle('hidden', ad.paidCheck);
+        chkBtn.disabled = state.cash < 2000;
+        document.getElementById('det-check-wrap').classList.toggle('hidden', !ad.paidCheck);
+        document.getElementById('det-taps-left').textContent = `Нажатий: ${ad.taps}/5`;
+        document.getElementById('det-tags').innerHTML = ad.probes.map((p, i) => `
+          <button class="tag-btn ${p.seen ? (p.bad ? 'bad' : 'ok') : ''}" data-probe="${i}" ${ad.taps >= 5 ? 'disabled' : ''}>
+            ${p.label}${p.seen ? (p.bad ? ' · криво' : ' · ок') : ''}
+          </button>`).join('');
+        document.getElementById('det-probe').textContent = ad.probeMsg;
+        document.getElementById('det-fake').classList.toggle('hidden', !ad.probes.some((p) => p.seen && p.bad));
+        return;
+      }
+      grid.classList.remove('hidden');
+      grid.innerHTML = state.ads.filter((a) => state.cat === 'all' || a.cat === state.cat).map((x) => `
+        <button class="ad" data-ad="${x.id}">
+          <div class="ad-pic">${itemIcon(x.kind, x.col)}</div>
+          <div class="ad-body"><div class="ad-price">${fmt(x.ask)}</div><div class="ad-title">${x.name}</div><div class="muted">${x.city}</div></div>
+        </button>`).join('');
+    }
+    function renderBag() {
+      document.getElementById('bag-count').textContent = `${state.bag.length} шт`;
+      document.getElementById('bag-list').innerHTML = state.bag.length ? state.bag.map((it) => {
+        const rec = Math.round((it.market * getCity().mult * (it.fixed ? 1.12 : 1)) / 100) * 100;
+        return `<div class="glass">
+          <div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${!it.checked ? 'Не проверено' : it.fake ? 'ПАЛЬ' : 'Оригинал'}</span></div>
+          <div class="muted" style="margin-bottom:9px;">Взял: ${fmt(it.paid)} · Ориентир: ${fmt(rec)}</div>
+          <div class="row" style="margin-bottom:7px;">
+            <button class="b sm" data-fix="${it.id}" ${it.fixed || it.listed ? 'disabled' : ''}>Подшаманить −1500 ₽</button>
           </div>
-        `;
+          <div class="row">
+            <input type="number" id="ask-${it.id}" value="${rec}" ${it.listed ? 'disabled' : ''}>
+            <button class="g sm" data-list="${it.id}" style="flex:0 0 auto;" ${it.listed ? 'disabled' : ''}>${it.listed ? 'В чатах' : 'На Авито'}</button>
+          </div>
+        </div>`;
+      }).join('') : '<div class="glass muted">Пока пусто — купи вещь в Авито.</div>';
+                                                                                            }
+        const TASKS = [
+      { id: 'buy1', title: 'Выкупить первую вещь', need: 1, key: 'bought', reward: 3000 },
+      { id: 'list1', title: 'Выставить вещь на Авито', need: 1, key: 'listed', reward: 2500 },
+      { id: 'sell1', title: 'Закрыть продажу в чате', need: 1, key: 'sold', reward: 5000 },
+      { id: 'trip1', title: 'Съездить в другой город (РДЖ)', need: 1, key: 'trips', reward: 4000 },
+    ];
+    function renderRdz() {
+      document.getElementById('rdz-from').textContent = getCity().name;
+      document.getElementById('rdz-list').innerHTML = CITIES.map((c) => {
+        const cost = ticketCost(state.cityId, c.id), here = c.id === state.cityId;
+        return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${c.name}</strong><span>${here ? 'Ты здесь' : fmt(cost)}</span></div>
+          <div class="muted" style="margin-bottom:9px;">${Math.abs(getCity().km - c.km)} км · Цены ×${c.mult}</div>
+          <button class="${here ? '' : 'r'}" style="width:100%;" data-go="${c.id}" ${here || state.cash < cost ? 'disabled' : ''}>${here ? 'Текущий город' : `Поехать за ${fmt(cost)}`}</button></div>`;
       }).join('');
     }
-
-    document.querySelectorAll('button[data-add]').forEach((btn) => {
-      btn.addEventListener('click', () => placeBid(Number(btn.dataset.add)));
-    });
-
-    document.getElementById('next-buyer').addEventListener('click', () => {
-      state.buyerIdx = (state.buyerIdx + 1) % BUYERS.length;
-      state.inventory.forEach((item) => { item.locked = false; });
-      render();
-    });
-
-    document.getElementById('inv').addEventListener('click', (e) => {
-      const h = e.target.closest('button[data-haggle]');
-      if (h) return haggle(Number(h.dataset.haggle));
-      const s = e.target.closest('button[data-sell]');
-      if (s) return sell(Number(s.dataset.sell));
-    });
-
-    spawnLot();
-    setInterval(() => {
-      state.timeLeft -= 1;
-      if (state.timeLeft <= 0) {
-        finishLot();
+    function renderRating() {
+      const el = document.getElementById('rating-list');
+      el.innerHTML = `<div class="rank me"><span><strong>#1</strong> ${state.nick || 'Ты'}</span><strong>${fmt(state.cash)}</strong></div>
+        <div class="glass muted">Боты убраны — в локальной сборке виден только твой профиль.</div>`;
+    }
+    function renderBank() {
+      const el = document.getElementById('bank-view');
+      if (!state.loan) {
+        el.innerHTML = `<div class="glass"><div class="muted">Текущий баланс</div><div class="cash ${state.cash < 0 ? 'neg' : ''}">${fmt(state.cash)}</div></div>
+          <div class="glass"><h3>Взять 20 000 ₽</h3><div class="muted" style="margin:4px 0 9px;">Чем дольше срок, тем выше возврат. Просрочка загоняет в минус и режет поступления.</div>
+            <div class="row">
+              <button class="a sm" data-loan="3">3 ч · 22к</button>
+              <button class="a sm" data-loan="7">7 ч · 25к</button>
+              <button class="r sm" data-loan="24">24 ч · 30к</button>
+            </div></div>`;
         return;
       }
-      botStep();
-      render();
-    }, 1000);
+      const leftMs = state.loan.dueAt - Date.now();
+      const status = leftMs > 0 ? `Осталось ~${Math.ceil(leftMs / 60000)} мин` : 'Просрочено · −60% с поступлений';
+      el.innerHTML = `<div class="glass"><div class="muted">Баланс</div><div class="cash ${state.cash < 0 ? 'neg' : ''}">${fmt(state.cash)}</div></div>
+        <div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>Долг</strong><span>${fmt(state.loan.left)}</span></div>
+          <div class="muted" style="margin-bottom:9px;">${status}</div>
+          <button class="g" style="width:100%;" id="pay-loan" ${state.cash <= 0 ? 'disabled' : ''}>Погасить с баланса</button></div>`;
+    }
+        function renderTasks() {
+      const done = TASKS.filter((t) => state.claimed[t.id]).length;
+      document.getElementById('tasks-done').textContent = `${done}/${TASKS.length}`;
+      document.getElementById('tasks-list').innerHTML = TASKS.map((t) => {
+        const cur = state.stats[t.key] || 0, got = Boolean(state.claimed[t.id]);
+        return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${t.title}</strong><span>+${fmt(t.reward)}</span></div>
+          <div class="muted" style="margin-bottom:9px;">Прогресс: ${Math.min(cur, t.need)}/${t.need}</div>
+          <button class="${got ? '' : 'g'} sm" style="width:100%;" data-claim="${t.id}" ${got || cur < t.need ? 'disabled' : ''}>${got ? 'Получено' : 'Забрать награду'}</button></div>`;
+      }).join('');
+    }
+    function render() {
+      checkLoanPenalty();
+      const city = getCity();
+      updateMskClock();
+      document.getElementById('st-cash').textContent = fmt(state.cash);
+      document.getElementById('home-nick').textContent = state.nick || '—';
+      const hc = document.getElementById('home-cash');
+      hc.textContent = fmt(state.cash);
+      hc.className = state.cash < 0 ? 'cash neg' : 'cash';
+      document.getElementById('home-loc').textContent = `Город: ${city.name}`;
+      if (state.screen === 'setup') renderSetup();
+      if (state.screen === 'avito') renderAvito();
+      if (state.screen === 'bag') renderBag();
+      if (state.screen === 'rdz') renderRdz();
+      if (state.screen === 'rating') renderRating();
+      if (state.screen === 'bank') renderBank();
+      if (state.screen === 'tasks') renderTasks();
+    }
+    document.getElementById('nick-input').addEventListener('input', (e) => { state.nick = e.target.value.slice(0, 30); document.getElementById('nick-len').textContent = String(state.nick.length); renderSetup(); });
+    document.getElementById('setup-cities').addEventListener('click', (e) => { const b = e.target.closest('[data-city]'); if (b) { state.cityId = b.dataset.city; renderSetup(); } });
+    document.getElementById('home-btn').addEventListener('click', () => openScreen('home'));
+    document.body.addEventListener('click', (e) => { const n = e.target.closest('[data-open]'); if (n) openScreen(n.dataset.open); });
+    document.querySelectorAll('[data-avtab]').forEach((b) => b.addEventListener('click', () => { state.avTab = b.dataset.avtab; state.detailId = null; renderAvito(); }));
+    document.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { state.avTab = 'feed'; state.detailId = null; state.cat = state.cat === b.dataset.cat ? 'all' : b.dataset.cat; renderAvito(); }));
+    document.getElementById('avito-grid').addEventListener('click', (e) => { const c = e.target.closest('[data-ad]'); if (c) { state.detailId = Number(c.dataset.ad); renderAvito(); } });
+    document.getElementById('det-back').addEventListener('click', () => { state.detailId = null; renderAvito(); });
+    document.getElementById('unlock-check').addEventListener('click', () => { const ad = state.ads.find((a) => a.id === state.detailId); if (ad && !ad.paidCheck && state.cash >= 2000) { state.cash -= 2000; ad.paidCheck = true; saveGame(); render(); } });
+    document.getElementById('det-tags').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-probe]'), ad = state.ads.find((a) => a.id === state.detailId);
+      if (!b || !ad || ad.taps >= 5) return;
+      const p = ad.probes[Number(b.dataset.probe)];
+      ad.taps += 1; p.seen = true;
+      ad.probeMsg = p.line === 'hair' ? `${p.label}: странная полоса — похоже на волос.` : p.line === 'crack' ? `${p.label}: странная полоса — похоже на трещину.` : p.bad ? `${p.label}: криво — пахнет палью.` : `${p.label}: без вопросов.`;
+      saveGame(); renderAvito();
+    });
+        const YAB_KEY = 'perekup_yablochkin_used';
+    const GRAILS = [
+      { kind: 'hoodie', name: 'АРХИВ · Raf Simons AW01 Riot Bomber', market: 890000, col: '#ffd60a', desc: 'Редкий архив 2001 года, нашивки на месте.', cons: 'Выцвела подкладка, без родного чехла.' },
+      { kind: 'shoe', name: 'АРХИВ · Rick Owens Dunk OG 2008', market: 540000, col: '#ff453a', desc: 'Ранний выпуск до смены подошвы, кожа мягкая.', cons: 'Подтёрта пятка, менялись шнурки.' },
+      { kind: 'tee', name: 'АРХИВ · Number (N)ine AW03 Touch Me', market: 320000, col: '#34d399', desc: 'Редкий тираж, правильный вес хлопка.', cons: 'Микротрещины принта, потёртый ярлык.' },
+    ];
+    function makeGrailAd(city = getCity()) {
+      const g = GRAILS[Math.floor(Math.random() * GRAILS.length)];
+      const ask = Math.round((g.market * city.mult * (0.72 + Math.random() * 0.22)) / 100) * 100;
+      const floor = Math.round((ask * 0.84) / 100) * 100;
+      const fake = Math.random() < 0.25;
+      const labels = ['Шейная бирка', 'Вош-тег', 'Шов', 'Архивный штамп'];
+      const badIdx = fake ? Math.floor(Math.random() * labels.length) : -1;
+      return {
+        id: state.nextId++, cat: 'clothes', ...g, city: city.name, ask, floor, fake, rare: true,
+        paidCheck: false, taps: 0, probeMsg: '',
+        probes: labels.map((label, idx) => ({ label, kind: 'tag', bad: idx === badIdx, line: '', seen: false })),
+      };
+    }
+    const baseFillAds = fillAds;
+    fillAds = function (reset = false) {
+      baseFillAds(reset);
+      const city = getCity();
+      state.ads = state.ads.filter((a) => !a.rare).slice(0, 48);
+      for (let i = 0; i < 2; i += 1) {
+        const pos = Math.floor(Math.random() * (state.ads.length + 1));
+        state.ads.splice(pos, 0, makeGrailAd(city));
+      }
+    };
+    document.getElementById('start-btn').addEventListener('click', () => {
+      state.nick = state.nick.trim().slice(0, 30);
+      if (!state.nick || !state.cityId) return;
+      if (state.nick.toLowerCase() === 'яблочкин' && !localStorage.getItem(YAB_KEY)) {
+        localStorage.setItem(YAB_KEY, '1');
+        state.cash += 3000000;
+      }
+      fillAds(true); saveGame(); openScreen('home');
+    });
+    document.getElementById('open-deal').addEventListener('click', () => { if (state.detailId) startDealChat(state.detailId); });
+    document.getElementById('avito-chats-list').addEventListener('click', (e) => { const b = e.target.closest('[data-open-chat]'); if (b) { state.activeChatId = Number(b.dataset.openChat); renderAvito(); } });
+    document.getElementById('chat-to-list').addEventListener('click', () => { state.activeChatId = null; renderAvito(); });
+    document.querySelectorAll('[data-cut]').forEach((b) => b.addEventListener('click', () => { const ch = state.chats.find((c) => c.id === state.activeChatId); if (ch) sendOffer(Math.round((ch.current * Number(b.dataset.cut)) / 100) * 100); }));
+    document.getElementById('send-offer').addEventListener('click', () => { const i = document.getElementById('offer-input'); sendOffer(Number(i.value)); i.value = ''; });
+    document.getElementById('buy-now').addEventListener('click', buyFromChat);
+    document.getElementById('ask-more').addEventListener('click', () => { const ch = state.chats.find((c) => c.id === state.activeChatId); if (ch) counterBuyer(Math.round((ch.current * 1.1) / 100) * 100); });
+    document.getElementById('accept-buyer').addEventListener('click', acceptBuyer);
+    document.getElementById('send-counter').addEventListener('click', () => { const i = document.getElementById('counter-input'); counterBuyer(Number(i.value)); i.value = ''; });
+    document.getElementById('bag-list').addEventListener('click', (e) => {
+      const fixId = e.target.closest('[data-fix]')?.dataset.fix, listId = e.target.closest('[data-list]')?.dataset.list, note = document.getElementById('bag-note');
+      if (fixId) { const it = state.bag.find((x) => x.id === Number(fixId)); if (it && state.cash >= 1500) { state.cash -= 1500; it.fixed = true; note.textContent = 'Подшаманил — ориентир +12%.'; saveGame(); render(); } }
+      else if (listId) { const id = Number(listId); listBagItem(id, Number(document.getElementById(`ask-${id}`)?.value)); }
+    });
+    document.getElementById('rdz-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]'); if (!b) return;
+      const cost = ticketCost(state.cityId, b.dataset.go); if (state.cash < cost) return;
+      state.cash -= cost; state.cityId = b.dataset.go; state.stats.trips += 1; fillAds(true);
+      document.getElementById('rdz-note').textContent = `Приехал в ${getCity().name}. Лента обновилась (50/50).`; saveGame(); render();
+    });
+    document.getElementById('bank-view').addEventListener('click', (e) => {
+      const hrs = Number(e.target.closest('[data-loan]')?.dataset.loan || 0);
+      if (hrs && !state.loan) {
+        const back = { 3: 22000, 7: 25000, 24: 30000 }[hrs];
+        state.cash += 20000; state.loan = { left: back, dueAt: Date.now() + hrs * 3600000, penalized: false };
+        saveGame(); render();
+      } else if (e.target.closest('#pay-loan') && state.loan && state.cash > 0) {
+        const pay = Math.min(state.cash, state.loan.left);
+        state.cash -= pay; state.loan.left -= pay;
+        if (state.loan.left <= 0) state.loan = null;
+        saveGame(); render();
+      }
+    });
+    document.getElementById('tasks-list').addEventListener('click', (e) => {
+      const id = e.target.closest('[data-claim]')?.dataset.claim, t = TASKS.find((x) => x.id === id);
+      if (!t || state.claimed[id] || (state.stats[t.key] || 0) < t.need) return;
+      state.claimed[id] = true; addIncome(t.reward); saveGame(); render();
+    });
+    loadGame();
+    if (state.nick && state.cityId) { fillAds(false); openScreen('home'); } else render();
+    setInterval(updateMskClock, 15000);
+    setInterval(() => { if (state.cityId && state.ads.length < 50) { state.ads.unshift(makeAd()); saveGame(); if (state.screen === 'avito') renderAvito(); } }, 600000);
   </script>
 </body>
 </html>
