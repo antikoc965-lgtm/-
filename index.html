@@ -3,204 +3,292 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Лавка</title>
+  <title>Дроп и Барыги</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 16px;
       font-family: system-ui, -apple-system, sans-serif;
-      background: #14161c;
+      background: #111318;
       color: #f2f4f8;
     }
     .wrap { max-width: 460px; margin: 0 auto; }
+    .bar, .card {
+      background: #1b1f28;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
     .bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 14px;
-      background: #1e222b;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-    .card {
-      background: #1e222b;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .meta { font-size: 13px; color: #a7b0c0; margin-top: 4px; }
-    .controls { display: flex; align-items: center; gap: 8px; }
+    .price { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }
+    .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     button {
       border: 0;
       border-radius: 10px;
-      background: #2f3646;
+      background: #2c3342;
       color: #fff;
-      font-size: 16px;
-      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 12px;
+      flex: 1;
     }
     button:disabled { opacity: 0.4; }
-    .buy {
-      width: 100%;
-      padding: 14px;
-      font-weight: 600;
-      background: #2ea043;
-      margin-top: 6px;
+    .green { background: #2ea043; }
+    .amber { background: #b87314; }
+    .msg { min-height: 20px; margin: 8px 0 10px; font-size: 14px; color: #9ecbff; }
+    .item {
+      border-top: 1px solid #282e3b;
+      padding-top: 10px;
+      margin-top: 10px;
     }
-    .msg { min-height: 22px; margin: 10px 0; font-size: 14px; color: #9ecbff; }
+    .item:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="bar">
-      <strong>Лавка</strong>
-      <span>Золото: <strong id="player-gold">100</strong></span>
+      <strong>Аукцион шмоток</strong>
+      <span>Баланс: <strong id="cash">2500</strong> ₽</span>
     </div>
 
-    <div id="shop-list"></div>
-
-    <div class="bar">
-      <span>Итого</span>
-      <strong id="trade-total">0</strong>
+    <div class="card">
+      <div class="bar" style="padding:0;margin:0 0 6px;background:none;">
+        <strong id="lot-name">—</strong>
+        <span>Таймер: <strong id="timer">20</strong>с</span>
+      </div>
+      <div class="meta" id="lot-meta">—</div>
+      <div class="price"><span id="bid">0</span> ₽</div>
+      <div class="meta">Лидер: <strong id="leader">—</strong></div>
+      <div class="row">
+        <button data-add="50">+50</button>
+        <button data-add="150">+150</button>
+        <button data-add="300">+300</button>
+      </div>
     </div>
 
-    <button id="trade-buy" class="buy" disabled>Купить</button>
-    <div id="trade-msg" class="msg"></div>
+    <div id="msg" class="msg"></div>
 
-    <div class="bar">
-      <span>Инвентарь</span>
-      <span id="inv-text">пусто</span>
+    <div class="card">
+      <div class="bar" style="padding:0;margin:0 0 8px;background:none;">
+        <strong>Барыга: <span id="buyer-name">—</span></strong>
+        <button id="next-buyer" style="flex:0 0 auto;padding:6px 10px;font-size:13px;">Другой</button>
+      </div>
+      <div class="meta" id="buyer-meta">—</div>
+      <div id="inv" style="margin-top:10px;"></div>
     </div>
   </div>
 
   <script>
-    const tradeState = {
-      gold: 100,
-      inventory: {},
-      cart: {},
-      catalog: {
-        bread: { name: 'Хлеб', price: 10, stock: 5 },
-        potion: { name: 'Зелье', price: 35, stock: 2 },
-        torch: { name: 'Факел', price: 15, stock: 4 },
-      },
-      locked: false,
+    const LOTS = [
+      { brand: 'Balenciaga', name: 'Balenciaga Runner', base: 420, market: 780 },
+      { brand: 'Vetements', name: 'Vetements Total Fucking Darkness', base: 520, market: 960 },
+      { brand: 'Alyx', name: '1017 ALYX 9SM Rollercoaster Belt', base: 240, market: 460 },
+      { brand: 'Nike', name: 'Nike Air Max 95 OG', base: 210, market: 390 },
+      { brand: 'Number (N)ine', name: 'Number (N)ine School of Visual Comedy', base: 480, market: 890 },
+    ];
+
+    const BUYERS = [
+      { name: 'Скупщик у метро', fav: 'Nike', mult: 0.92, greedy: 0.12 },
+      { name: 'Архивщик', fav: 'Number (N)ine', mult: 1.02, greedy: 0.16 },
+      { name: 'Перекуп с Авито', fav: 'Balenciaga', mult: 0.96, greedy: 0.14 },
+      { name: 'Фанатик тяжёлого люкса', fav: 'Vetements', mult: 1.0, greedy: 0.15 },
+    ];
+
+    const state = {
+      cash: 2500,
+      lot: null,
+      bid: 0,
+      leader: 'Стартовая',
+      timeLeft: 20,
+      buyerIdx: 0,
+      inventory: [],
+      nextId: 1,
+      busy: false,
     };
 
-    function getCartTotal(state) {
-      return Object.entries(state.cart).reduce((sum, [id, qty]) => {
-        const item = state.catalog[id];
-        return item ? sum + item.price * qty : sum;
-      }, 0);
+    function setMsg(text) {
+      document.getElementById('msg').textContent = text;
     }
 
-    function setCartQty(state, itemId, nextQty) {
-      const item = state.catalog[itemId];
-      if (!item) return;
+    function currentBuyer() {
+      return BUYERS[state.buyerIdx];
+    }
 
-      const clamped = Math.max(0, Math.min(item.stock, Math.floor(nextQty || 0)));
-      if (clamped === 0) {
-        delete state.cart[itemId];
+    function calcOffer(item, buyer) {
+      const bonus = item.brand === buyer.fav ? 1.18 : 1;
+      const push = 1 + item.haggled * 0.08;
+      return Math.round(item.market * buyer.mult * bonus * push);
+    }
+
+    function spawnLot() {
+      const pick = LOTS[Math.floor(Math.random() * LOTS.length)];
+      state.lot = { ...pick };
+      state.bid = pick.base;
+      state.leader = 'Зал';
+      state.timeLeft = 20;
+      render();
+    }
+
+    function placeBid(add) {
+      if (!state.lot || state.timeLeft <= 0) return;
+      const next = state.bid + add;
+      if (next > state.cash) {
+        setMsg('Не хватает денег на ставку');
+        return;
+      }
+      state.bid = next;
+      state.leader = 'Ты';
+      setMsg(`Твоя ставка: ${next} ₽`);
+      render();
+    }
+
+    function botStep() {
+      if (!state.lot || state.timeLeft <= 1) return;
+      if (state.leader !== 'Ты' && Math.random() < 0.65) return;
+      const cap = Math.round(state.lot.market * (0.85 + Math.random() * 0.25));
+      if (state.bid >= cap) return;
+      if (Math.random() > 0.34) return;
+      const step = [50, 100, 150][Math.floor(Math.random() * 3)];
+      state.bid += step;
+      state.leader = ['Барыга', 'Коллекционер', 'Школьник'][Math.floor(Math.random() * 3)];
+      setMsg(`${state.leader} перебил: ${state.bid} ₽`);
+    }
+
+    function finishLot() {
+      if (state.leader === 'Ты') {
+        if (state.cash >= state.bid) {
+          state.cash -= state.bid;
+          state.inventory.push({
+            id: state.nextId++,
+            brand: state.lot.brand,
+            name: state.lot.name,
+            paid: state.bid,
+            market: state.lot.market,
+            haggled: 0,
+            locked: false,
+          });
+          setMsg(`Забрал ${state.lot.name} за ${state.bid} ₽`);
+        } else {
+          setMsg('Не хватило баланса при закрытии лота');
+        }
       } else {
-        state.cart[itemId] = clamped;
+        setMsg(`Лот ушёл: ${state.leader} (${state.bid} ₽)`);
       }
-      renderTrade(state);
+      spawnLot();
     }
 
-    function commitTrade(state) {
-      if (state.locked) return { ok: false, reason: 'busy' };
-      state.locked = true;
-
+    function haggle(id) {
+      if (state.busy) return;
+      state.busy = true;
       try {
-        const entries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
-        if (!entries.length) return { ok: false, reason: 'empty' };
-
-        for (const [id, qty] of entries) {
-          const item = state.catalog[id];
-          if (!item || qty > item.stock) {
-            return { ok: false, reason: 'out_of_stock', itemId: id };
-          }
+        const item = state.inventory.find((x) => x.id === id);
+        if (!item || item.locked) return;
+        const buyer = currentBuyer();
+        const failChance = buyer.greedy + item.haggled * 0.22;
+        if (Math.random() < failChance) {
+          item.locked = true;
+          setMsg(`${buyer.name} упёрся — цена заморожена`);
+        } else {
+          item.haggled += 1;
+          setMsg(`Дожал +8%: ${calcOffer(item, buyer)} ₽`);
         }
-
-        const total = getCartTotal(state);
-        if (total > state.gold) {
-          return { ok: false, reason: 'no_gold', total };
-        }
-
-        state.gold -= total;
-        for (const [id, qty] of entries) {
-          state.catalog[id].stock -= qty;
-          state.inventory[id] = (state.inventory[id] || 0) + qty;
-        }
-        state.cart = {};
-
-        renderTrade(state);
-        return { ok: true, total };
+        render();
       } finally {
-        state.locked = false;
+        state.busy = false;
       }
     }
 
-    function renderTrade(state) {
-      const listEl = document.getElementById('shop-list');
-      const totalEl = document.getElementById('trade-total');
-      const goldEl = document.getElementById('player-gold');
-      const buyBtn = document.getElementById('trade-buy');
-      const invEl = document.getElementById('inv-text');
-      const total = getCartTotal(state);
+    function sell(id) {
+      if (state.busy) return;
+      state.busy = true;
+      try {
+        const idx = state.inventory.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        const item = state.inventory[idx];
+        const offer = calcOffer(item, currentBuyer());
+        state.cash += offer;
+        state.inventory.splice(idx, 1);
+        const diff = offer - item.paid;
+        setMsg(`Продал за ${offer} ₽ (${diff >= 0 ? '+' : ''}${diff} ₽)`);
+        render();
+      } finally {
+        state.busy = false;
+      }
+    }
 
-      listEl.innerHTML = '';
-      for (const [id, item] of Object.entries(state.catalog)) {
-        const inCart = state.cart[id] || 0;
-        const row = document.createElement('div');
-        row.className = 'card';
-        row.innerHTML = `
-          <div>
+    function render() {
+      const buyer = currentBuyer();
+      document.getElementById('cash').textContent = String(state.cash);
+      document.getElementById('lot-name').textContent = state.lot.name;
+      document.getElementById('lot-meta').textContent =
+        `${state.lot.brand} · Рынок ~${state.lot.market} ₽`;
+      document.getElementById('timer').textContent = String(state.timeLeft);
+      document.getElementById('bid').textContent = String(state.bid);
+      document.getElementById('leader').textContent = state.leader;
+
+      document.querySelectorAll('button[data-add]').forEach((btn) => {
+        const add = Number(btn.dataset.add);
+        btn.disabled = state.bid + add > state.cash;
+      });
+
+      document.getElementById('buyer-name').textContent = buyer.name;
+      document.getElementById('buyer-meta').textContent = `Доплачивает за ${buyer.fav}`;
+
+      const invEl = document.getElementById('inv');
+      if (!state.inventory.length) {
+        invEl.innerHTML = '<div class="meta">Шмоток нет — забери лот на аукционе</div>';
+        return;
+      }
+
+      invEl.innerHTML = state.inventory.map((item) => {
+        const offer = calcOffer(item, buyer);
+        return `
+          <div class="item">
             <strong>${item.name}</strong>
-            <div class="meta">Цена: ${item.price} · Осталось: ${item.stock}</div>
-          </div>
-          <div class="controls">
-            <button data-act="minus" data-id="${id}" ${inCart <= 0 ? 'disabled' : ''}>−</button>
-            <span>${inCart}</span>
-            <button data-act="plus" data-id="${id}" ${inCart >= item.stock ? 'disabled' : ''}>+</button>
+            <div class="meta">Взял: ${item.paid} ₽ · Даёт: ${offer} ₽</div>
+            <div class="row">
+              <button class="amber" data-haggle="${item.id}" ${item.locked ? 'disabled' : ''}>Торг</button>
+              <button class="green" data-sell="${item.id}">Продать ${offer} ₽</button>
+            </div>
           </div>
         `;
-        listEl.appendChild(row);
-      }
-
-      goldEl.textContent = String(state.gold);
-      totalEl.textContent = String(total);
-      buyBtn.disabled = total === 0 || total > state.gold;
-
-      const invEntries = Object.entries(state.inventory)
-        .filter(([, qty]) => qty > 0)
-        .map(([id, qty]) => `${state.catalog[id].name} ×${qty}`);
-      invEl.textContent = invEntries.length ? invEntries.join(', ') : 'пусто';
+      }).join('');
     }
 
-    document.getElementById('shop-list').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-id]');
-      if (!btn) return;
-      const id = btn.dataset.id;
-      const cur = tradeState.cart[id] || 0;
-      setCartQty(tradeState, id, btn.dataset.act === 'plus' ? cur + 1 : cur - 1);
+    document.querySelectorAll('button[data-add]').forEach((btn) => {
+      btn.addEventListener('click', () => placeBid(Number(btn.dataset.add)));
     });
 
-    document.getElementById('trade-buy').addEventListener('click', () => {
-      const msgEl = document.getElementById('trade-msg');
-      const res = commitTrade(tradeState);
-      msgEl.textContent = res.ok
-        ? `Куплено на ${res.total} золота`
-        : res.reason === 'no_gold'
-          ? 'Не хватает золота'
-          : '';
+    document.getElementById('next-buyer').addEventListener('click', () => {
+      state.buyerIdx = (state.buyerIdx + 1) % BUYERS.length;
+      state.inventory.forEach((item) => { item.locked = false; });
+      render();
     });
 
-    renderTrade(tradeState);
+    document.getElementById('inv').addEventListener('click', (e) => {
+      const h = e.target.closest('button[data-haggle]');
+      if (h) return haggle(Number(h.dataset.haggle));
+      const s = e.target.closest('button[data-sell]');
+      if (s) return sell(Number(s.dataset.sell));
+    });
+
+    spawnLot();
+    setInterval(() => {
+      state.timeLeft -= 1;
+      if (state.timeLeft <= 0) {
+        finishLot();
+        return;
+      }
+      botStep();
+      render();
+    }, 1000);
   </script>
 </body>
-  </html>
-  
+</html>
