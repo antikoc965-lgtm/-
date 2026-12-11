@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #05070e;
-      --card: rgba(20, 25, 40, 0.72);
-      --card2: rgba(34, 41, 64, 0.85);
+      --card: rgba(20, 25, 40, 0.74);
+      --card2: rgba(34, 41, 64, 0.88);
       --line: rgba(255, 255, 255, 0.13);
       --text: #ffffff;
       --muted: rgba(235, 240, 255, 0.62);
@@ -16,6 +16,7 @@
       --blue: #0a84ff;
       --red: #ff453a;
       --amber: #ffd60a;
+      --bb: #a855f7;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -44,7 +45,6 @@
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
-    /* Верхний статус-бар iPhone 14 */
     .status-bar {
       position: relative;
       height: 38px;
@@ -81,48 +81,21 @@
       background: radial-gradient(circle at 35% 35%, #38bdf8, #0f172a 70%);
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .status-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-    }
+    .status-right { display: flex; align-items: center; gap: 6px; font-size: 12px; }
     .bat-ico {
-      width: 22px;
-      height: 11px;
-      border: 1.4px solid rgba(255, 255, 255, 0.85);
-      border-radius: 3.5px;
-      padding: 1.5px;
-      position: relative;
-      display: flex;
-      align-items: center;
+      width: 22px; height: 11px; border: 1.4px solid rgba(255, 255, 255, 0.85);
+      border-radius: 3.5px; padding: 1.5px; position: relative; display: flex; align-items: center;
     }
     .bat-ico::after {
-      content: "";
-      position: absolute;
-      right: -3px;
-      width: 1.5px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.85);
-      border-radius: 0 1px 1px 0;
+      content: ""; position: absolute; right: -3px; width: 1.5px; height: 4px;
+      background: rgba(255, 255, 255, 0.85); border-radius: 0 1px 1px 0;
     }
-    .bat-fill {
-      height: 100%;
-      width: 82%;
-      background: #30d158;
-      border-radius: 1.5px;
-    }
+    .bat-fill { height: 100%; width: 82%; background: #30d158; border-radius: 1.5px; }
 
-    .screen {
-      flex: 1;
-      padding: 10px 16px 16px;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
+    .screen { flex: 1; padding: 10px 16px 16px; overflow-y: auto; scrollbar-width: none; }
     .screen::-webkit-scrollbar { display: none; }
     .hidden { display: none !important; }
 
-    /* iOS Glass карточки */
     .glass {
       background: var(--card);
       backdrop-filter: blur(22px);
@@ -136,17 +109,17 @@
     h2, h3 { margin: 0; letter-spacing: -0.02em; }
     .muted { color: var(--muted); font-size: 12px; }
 
-    input {
+    input, select {
       width: 100%;
       border: 1px solid var(--line);
       border-radius: 13px;
-      background: rgba(15, 19, 32, 0.78);
+      background: rgba(15, 19, 32, 0.85);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14px;
       padding: 10px 12px;
       outline: none;
     }
-    input:focus { border-color: var(--blue); }
+    input:focus, select:focus { border-color: var(--blue); }
     button {
       border: 0;
       border-radius: 13px;
@@ -165,14 +138,10 @@
     .b { background: var(--blue); color: #fff; }
     .r { background: rgba(255, 69, 58, 0.24); color: #ff9c96; border: 1px solid rgba(255, 69, 58, 0.35); }
     .a { background: rgba(255, 214, 10, 0.22); color: #ffe66d; border: 1px solid rgba(255, 214, 10, 0.3); }
+    .p { background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff; }
 
     /* Рабочий стол iOS 14 */
-    .home-screen {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding-top: 8px;
-    }
+    .home-screen { display: flex; flex-direction: column; justify-content: space-between; padding-top: 8px; }
     .ios-widget {
       background: rgba(18, 24, 42, 0.62);
       backdrop-filter: blur(26px);
@@ -180,103 +149,38 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 26px;
       padding: 14px 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
     }
-    .widget-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .widget-pill {
-      background: rgba(255, 255, 255, 0.12);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      color: #fff;
-    }
-    .cash {
-      font-size: 31px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin: 4px 0 2px;
-      font-variant-numeric: tabular-nums;
-    }
+    .widget-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .widget-pill { background: rgba(255, 255, 255, 0.12); padding: 3px 9px; border-radius: 999px; font-size: 11px; color: #fff; }
+    .cash { font-size: 31px; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
     .cash.neg { color: var(--red); }
 
-    /* Сетка иконок 4 в ряд как на iPhone */
-    .ios-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px 10px;
-      padding: 2px 2px;
-    }
+    .ios-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 10px; padding: 2px 2px; }
     .ios-app {
-      background: transparent;
-      padding: 0;
-      border-radius: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
+      background: transparent; padding: 0; border-radius: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
     }
     .ios-squircle {
-      width: 58px;
-      height: 58px;
-      border-radius: 15px;
-      display: grid;
-      place-items: center;
-      position: relative;
+      width: 58px; height: 58px; border-radius: 15px;
+      display: grid; place-items: center; position: relative;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
     .ios-badge {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      min-width: 19px;
-      height: 19px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #ff3b30;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px;
+      border-radius: 999px; background: #ff3b30; color: #fff; font-size: 11px; font-weight: 800;
+      display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
     .ios-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: #fff;
+      font-size: 11px; font-weight: 500; color: #fff;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 74px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 74px;
     }
 
-    /* Нижний Dock iPhone 14 */
-    .dock-wrap {
-      margin-top: auto;
-      padding-top: 10px;
-    }
-    .page-dots {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .page-dots span {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.3);
-    }
+    .dock-wrap { margin-top: auto; padding-top: 8px; }
+    .page-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .page-dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
     .page-dots span.active { background: #fff; }
     .ios-dock {
       background: rgba(255, 255, 255, 0.16);
@@ -289,42 +193,12 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
     }
-
-    /* Полоска Home Indicator iPhone 14 */
-    .home-bar-wrap {
-      height: 24px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: transparent;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .home-bar {
-      width: 134px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      transition: transform 0.12s ease, opacity 0.12s ease;
-    }
+    .home-bar-wrap { height: 24px; display: flex; justify-content: center; align-items: center; cursor: pointer; flex-shrink: 0; }
+    .home-bar { width: 134px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); transition: transform 0.12s ease; }
     .home-bar-wrap:active .home-bar { transform: scaleX(0.92); opacity: 0.6; }
 
-    /* Шапка внутри приложений */
-    .app-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .app-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .app-header strong { font-size: 17px; letter-spacing: -0.02em; }
-    .back-ios {
-      background: rgba(255, 255, 255, 0.12);
-      color: #60a5fa;
-      padding: 6px 11px;
-      font-size: 12px;
-      border-radius: 999px;
-    }
 
     .cities, .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .city-btn { text-align: left; border: 1px solid var(--line); }
@@ -337,71 +211,114 @@
 
     .ad { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-align: left; padding: 0; }
     .ad-pic {
-      position: relative;
-      height: 118px;
-      display: grid;
-      place-items: center;
+      position: relative; height: 118px; display: grid; place-items: center;
       background: radial-gradient(circle at 30% 20%, rgba(51, 65, 85, 0.7), rgba(15, 23, 42, 0.9));
       overflow: hidden;
     }
+
+    /* Интерактивная сцена осмотра телефона */
     .det-stage {
       position: relative;
-      height: 172px;
+      height: 224px;
       display: grid;
       place-items: center;
-      border-radius: 16px;
+      border-radius: 18px;
       margin-bottom: 10px;
       background:
-        radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.18), transparent 65%),
         radial-gradient(circle at 30% 80%, #1e2638, #0b0e17);
       border: 1px solid var(--line);
       overflow: hidden;
+      user-select: none;
+    }
+    .phone-rig {
+      position: relative;
+      width: 136px;
+      height: 184px;
+      display: grid;
+      place-items: center;
+    }
+    .phone-rig svg { width: 136px; height: 184px; }
+    .tap-zone {
+      position: absolute;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(255, 255, 255, 0);
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .tap-zone.inspect-active {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .tap-zone.inspect-active:active { background: rgba(56, 189, 248, 0.25); }
+    .tap-zone.checked-ok {
+      border-color: rgba(48, 209, 88, 0.85);
+      background: rgba(48, 209, 88, 0.16);
+    }
+    .tap-zone.checked-bad {
+      border-color: rgba(255, 69, 58, 0.95);
+      background: rgba(255, 69, 58, 0.25);
+    }
+    .tap-ripple {
+      position: absolute;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 2px solid #38bdf8;
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 1;
+      pointer-events: none;
+      animation: rippleOut 0.45s ease-out forwards;
+    }
+    @keyframes rippleOut {
+      to { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
     }
     .flip-btn {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      padding: 6px 10px;
-      font-size: 11px;
-      border-radius: 999px;
-      background: rgba(15, 18, 28, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #f8fafc;
-      backdrop-filter: blur(8px);
+      position: absolute; right: 10px; bottom: 10px; padding: 6px 10px; font-size: 11px;
+      border-radius: 999px; background: rgba(15, 18, 28, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22); color: #f8fafc; backdrop-filter: blur(8px);
+      z-index: 4;
     }
     .side-badge {
-      position: absolute;
-      left: 10px;
-      top: 10px;
-      padding: 3px 8px;
-      font-size: 10px;
-      font-weight: 700;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.52);
-      color: var(--muted);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: absolute; left: 10px; top: 10px; padding: 3px 8px; font-size: 10px; font-weight: 700;
+      border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.1); z-index: 4;
     }
+    .taps-pill {
+      position: absolute; right: 10px; top: 10px; padding: 3px 8px; font-size: 10px; font-weight: 800;
+      border-radius: 999px; background: rgba(10, 132, 255, 0.28); color: #93c5fd;
+      border: 1px solid rgba(10, 132, 255, 0.45); z-index: 4;
+    }
+
     .ad-body { padding: 9px; display: flex; flex-direction: column; gap: 3px; }
     .ad-price { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .ad-title { font-size: 12px; font-weight: 600; min-height: 30px; line-height: 1.25; }
 
-    /* Грелка (чёрный ресейл) */
+    /* Грелка */
     .grelka-banner {
       background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(15, 17, 26, 0.92));
       border: 1px solid rgba(248, 113, 113, 0.35);
-      border-radius: 18px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: 18px; padding: 12px; margin-bottom: 10px;
     }
     .grelka-tag {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(239, 68, 68, 0.24);
-      color: #fca5a5;
-      margin-bottom: 4px;
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px;
+      border-radius: 6px; background: rgba(239, 68, 68, 0.24); color: #fca5a5; margin-bottom: 4px;
+    }
+
+    /* Маркетплейс BB */
+    .bb-banner {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.32), rgba(76, 29, 149, 0.42));
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      border-radius: 18px; padding: 12px; margin-bottom: 10px;
+    }
+    .progress-bar {
+      width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12);
+      overflow: hidden; margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #ef4444);
+      transition: width 0.08s linear;
     }
 
     .tags { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 9px 0; }
@@ -409,14 +326,12 @@
     .tag-btn.ok { border-color: var(--green); background: rgba(48, 209, 88, 0.18); color: #8ff5ad; }
     .tag-btn.bad { border-color: var(--red); background: rgba(255, 69, 58, 0.24); color: #ff8a82; }
     .fake-banner {
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(255, 69, 58, 0.22);
-      border: 1px solid var(--red);
-      color: var(--red);
-      font-weight: 900;
-      text-align: center;
-      margin: 8px 0;
+      padding: 10px 12px; border-radius: 14px; background: rgba(255, 69, 58, 0.22);
+      border: 1px solid var(--red); color: var(--red); font-weight: 900; text-align: center; margin: 8px 0;
+    }
+    .probe-box {
+      padding: 9px 11px; border-radius: 12px; background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.3); font-size: 12px; color: #e0f2fe; margin-top: 8px;
     }
     .chat-box { display: flex; flex-direction: column; min-height: 68dvh; }
     .chat-log { flex: 1; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; max-height: 46dvh; margin: 8px 0; }
@@ -441,7 +356,7 @@
       </div>
     </div>
 
-    <!-- Экран регистрации -->
+    <!-- Регистрация -->
     <main id="scr-setup" class="screen">
       <div class="glass" style="margin-top:8px;">
         <h2>Создай профиль</h2>
@@ -460,7 +375,6 @@
     <!-- Рабочий стол iPhone 14 -->
     <main id="scr-home" class="screen home-screen hidden">
       <div>
-        <!-- Компактный iOS-виджет -->
         <div class="ios-widget">
           <div class="widget-top">
             <span id="home-nick">—</span>
@@ -470,7 +384,6 @@
           <div class="muted" id="home-sub">Склад: 0 шт · Активных чатов: 0</div>
         </div>
 
-        <!-- Сетка иконок приложений 4x2 -->
         <div class="ios-grid">
           <button class="ios-app" data-open="avito">
             <div class="ios-squircle" style="background:linear-gradient(155deg,#34d399,#059669);">
@@ -485,6 +398,21 @@
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12.5 3C13.5 6.5 11 8.5 11 11C11 12.2 11.9 13 13 13C14.5 13 15.5 11.5 15.2 9.5C17.5 11 19 13.5 19 16C19 19.3 16 21.5 12.2 21.5C8.2 21.5 5.5 18.8 5.5 15C5.5 11.2 8.2 7.2 12.5 3Z" fill="#fde047" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
             </div>
             <span class="ios-label">Грелка</span>
+          </button>
+
+          <button class="ios-app" data-open="bb">
+            <div class="ios-squircle" style="background:linear-gradient(155deg,#c084fc,#6b21a8);">
+              <span class="ios-badge hidden" id="badge-bb">0</span>
+              <strong style="font-size:20px;letter-spacing:-0.04em;color:#fff;font-weight:900;">BB</strong>
+            </div>
+            <span class="ios-label">BB Запчасти</span>
+          </button>
+
+          <button class="ios-app" data-open="repair">
+            <div class="ios-squircle" style="background:linear-gradient(155deg,#fb923c,#c2410c);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="ios-label">Ремонт</span>
           </button>
 
           <button class="ios-app" data-open="bag">
@@ -517,7 +445,7 @@
           </button>
 
           <button class="ios-app" data-open="tasks">
-            <div class="ios-squircle" style="background:linear-gradient(155deg,#c084fc,#6d28d9);">
+            <div class="ios-squircle" style="background:linear-gradient(155deg,#818cf8,#4338ca);">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L9.5 17L19 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <span class="ios-label">Задания</span>
@@ -532,7 +460,6 @@
         </div>
       </div>
 
-      <!-- Нижний Dock как на iPhone 14 -->
       <div class="dock-wrap">
         <div class="page-dots"><span class="active"></span><span></span></div>
         <div class="ios-dock">
@@ -541,19 +468,19 @@
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="8.5" cy="9.5" r="3.5" fill="#fff"/><circle cx="16.5" cy="8.5" r="2.5" fill="#d9f99d"/><circle cx="15" cy="16" r="4" fill="#052e16"/></svg>
             </div>
           </button>
-          <button class="ios-app" data-open="grelka">
-            <div class="ios-squircle" style="background:linear-gradient(155deg,#ef4444,#7f1d1d);width:54px;height:54px;">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12.5 3C13.5 6.5 11 8.5 11 11C11 12.2 11.9 13 13 13C14.5 13 15.5 11.5 15.2 9.5C17.5 11 19 13.5 19 16C19 19.3 16 21.5 12.2 21.5C8.2 21.5 5.5 18.8 5.5 15C5.5 11.2 8.2 7.2 12.5 3Z" fill="#fde047" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          <button class="ios-app" data-open="bb">
+            <div class="ios-squircle" style="background:linear-gradient(155deg,#c084fc,#6b21a8);width:54px;height:54px;">
+              <strong style="font-size:19px;color:#fff;font-weight:900;">BB</strong>
+            </div>
+          </button>
+          <button class="ios-app" data-open="repair">
+            <div class="ios-squircle" style="background:linear-gradient(155deg,#fb923c,#c2410c);width:54px;height:54px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
           </button>
           <button class="ios-app" data-open="bag">
             <div class="ios-squircle" style="background:linear-gradient(155deg,#38bdf8,#1d4ed8);width:54px;height:54px;">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8" stroke="#fff" stroke-width="2.1"/><rect x="10" y="4.5" width="4" height="1.5" rx="0.7" fill="#fff"/></svg>
-            </div>
-          </button>
-          <button class="ios-app" data-open="bank">
-            <div class="ios-squircle" style="background:linear-gradient(155deg,#4ade80,#0f766e);width:54px;height:54px;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 10L12 5L21 10M5 10V18M12 10V18M19 10V18M3 19H21" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
             </div>
           </button>
         </div>
@@ -572,22 +499,26 @@
       <div id="avito-grid" class="grid2"></div>
       <div id="avito-detail" class="glass hidden">
         <div class="bar" style="margin-bottom:8px;"><strong id="det-title">—</strong><button class="sm" id="det-back">Назад</button></div>
-        <div class="det-stage">
+        <div class="det-stage" id="det-stage">
           <span class="side-badge" id="det-side-label">Корпус и камеры (сзади)</span>
-          <div id="det-pic"></div>
+          <span class="taps-pill hidden" id="det-taps-pill">Тыков: 0/5</span>
+          <div class="phone-rig" id="det-rig">
+            <div id="det-pic"></div>
+            <div id="det-hotspots"></div>
+          </div>
           <button class="flip-btn" id="det-flip" type="button">↻ Вид спереди</button>
         </div>
         <div class="ad-price" id="det-price">0 ₽</div>
         <div class="muted" id="det-market" style="margin:3px 0 8px;">—</div>
         <div id="det-desc" style="font-size:13px;line-height:1.35;margin-bottom:8px;"></div>
-        <div class="glass" style="padding:10px;margin-bottom:8px;"><strong style="font-size:12px;">Минусы</strong><div id="det-cons" class="muted" style="margin-top:4px;line-height:1.35;"></div></div>
-        <button id="unlock-check" class="a" style="width:100%;">Проверить за 2 000 ₽</button>
+        <div class="glass" style="padding:10px;margin-bottom:8px;"><strong style="font-size:12px;">Минусы и состояние</strong><div id="det-cons" class="muted" style="margin-top:4px;line-height:1.35;"></div></div>
+        <button id="unlock-check" class="a" style="width:100%;">Осмотреть вживую · 2 000 ₽</button>
         <div id="det-check-wrap" class="hidden">
-          <div class="muted" id="det-taps-left" style="margin-top:8px;">Нажатий: 0/5</div>
-          <div id="det-tags" class="tags"></div>
-          <div id="det-probe" class="muted" style="margin-top:4px;"></div>
+          <div class="muted" id="det-taps-left" style="margin-top:6px;">Тыкай прямо по экрану, крышке, камерам или боковой кнопке (осталось 5)</div>
+          <div id="det-tags" class="tags hidden"></div>
+          <div id="det-probe" class="probe-box hidden"></div>
         </div>
-        <div id="det-fake" class="fake-banner hidden">ПАЛЬ</div>
+        <div id="det-fake" class="fake-banner hidden">ОБНАРУЖЕНА ПАЛЬ</div>
         <button id="open-deal" class="g" style="width:100%;margin-top:8px;">Купить · открыть чат</button>
       </div>
       <div id="avito-chats-list" class="hidden"></div>
@@ -619,6 +550,29 @@
       </div>
       <div id="grelka-note" class="muted" style="margin-bottom:8px;"></div>
       <div id="grelka-grid" class="grid2"></div>
+    </main>
+
+    <!-- Маркетплейс BB (Запчасти с доставкой 1 мин) -->
+    <main id="scr-bb" class="screen hidden">
+      <div class="app-header"><strong>BB · Маркетплейс</strong><span class="muted" id="bb-cash">0 ₽</span></div>
+      <div class="bb-banner">
+        <div style="font-weight:800;font-size:14px;color:#f3e8ff;">Экспресс-склад запчастей · Доставка 1 мин</div>
+        <div style="font-size:12px;color:#e9d5ff;margin-top:3px;">Оригинальные АКБ 100%, дисплейные модули и задние крышки для всех моделей смартфонов.</div>
+      </div>
+      <div id="bb-orders-wrap"></div>
+      <div class="glass">
+        <div class="muted" style="margin-bottom:6px;">Выбери модель телефона</div>
+        <select id="bb-model-select"></select>
+      </div>
+      <div id="bb-parts-list"></div>
+    </main>
+
+    <!-- Ремонт (Замена запчастей с мини-действиями) -->
+    <main id="scr-repair" class="screen hidden">
+      <div class="app-header"><strong>Сервис · Ремонт</strong><span class="muted" id="rep-parts-cnt">Запчастей: 0</span></div>
+      <div id="rep-note" class="muted" style="margin-bottom:8px;">Заказывай запчасти на BB и ставь их сам.</div>
+      <div id="rep-workbench"></div>
+      <div id="rep-phones-list"></div>
     </main>
 
     <!-- Склад -->
@@ -667,7 +621,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = 'perekup_os_14_v1';
+    const SAVE_KEY = 'perekup_os_14_v2';
     const YAB_KEY = 'perekup_yablochkin_used';
     const BOLT_ORDER = [2, 4, 1, 3];
     const CITIES = [
@@ -681,14 +635,14 @@
     const CATALOG = [
       { cat: 'phone', kind: 'ip16', name: 'iPhone 16, 128 ГБ', market: 79000, col: '#94a3b8', desc: 'Двойная вертикальная камера, корпус ровный.', cons: 'Мелкая риска у порта, коробка потёрта.' },
       { cat: 'phone', kind: 'ip16pro', name: 'iPhone 16 Pro, 256 ГБ', market: 112000, col: '#d4c5b2', desc: 'Титан живой, eSIM ок, не тонул.', cons: 'Царапка на рамке, кабель не родной.' },
-      { cat: 'phone', kind: 'ip4s', name: 'iPhone 4s, 32 ГБ · статус', market: 14000, col: '#e2e8f0', desc: 'Стекло с двух сторон, 30-pin.', cons: 'Слабая АКБ, старый iOS.' },
+      { cat: 'phone', kind: 'ip4s', name: 'iPhone 4s, 32 ГБ · статус', market: 14000, col: '#e2e8f0', desc: 'Стекло с двух сторон, 30-pin.', cons: 'Старый iOS, потёртости.' },
       { cat: 'phone', kind: 'ip5s', name: 'iPhone 5s Gold, 64 ГБ', market: 16500, col: '#fbbf24', desc: 'Тот самый корпус, Touch ID ок.', cons: 'Сколы на фаске.' },
       { cat: 'phone', kind: 'ipx', name: 'iPhone X Silver, 256 ГБ', market: 24000, col: '#e2e8f0', desc: 'Стальная рамка, OLED без пятен.', cons: 'Греется на зарядке.' },
-      { cat: 'phone', kind: 'ip11pro', name: 'iPhone 11 Pro Midnight, 256', market: 33000, col: '#2f4538', desc: 'Матовое стекло, 3 камеры.', cons: 'АКБ 79%, мелкие риски.' },
+      { cat: 'phone', kind: 'ip11pro', name: 'iPhone 11 Pro Midnight, 256', market: 33000, col: '#2f4538', desc: 'Матовое стекло, 3 камеры.', cons: 'Мелкие риски на грани.' },
       { cat: 'phone', kind: 'ip13mini', name: 'iPhone 13 mini, 128 ГБ', market: 42000, col: '#38bdf8', desc: 'Компакт, удобно лежит в руке.', cons: 'Потёрта грань у камеры.' },
       { cat: 'phone', kind: 'nothing3a', name: 'Nothing Phone (3a), 128 ГБ', market: 27000, col: '#e2e8f0', desc: 'Глифы светятся ровно, носился в чехле.', cons: 'Нет блока, потёртость у разъёма.' },
-      { cat: 'phone', kind: 'tecno20', name: 'Tecno Spark 20, 256 ГБ', market: 11500, col: '#a78bfa', desc: 'Брал как второй аппарат, связь держит.', cons: 'АКБ 84%, царапина на плёнке.' },
-      { cat: 'phone', kind: 'infinix40', name: 'Infinix Hot 40 Pro, 256 ГБ', market: 12000, col: '#f59e0b', desc: 'Экран без выгораний, комплект почти весь.', cons: 'Мятый угол коробки, чек выцвел.' },
+      { cat: 'phone', kind: 'tecno20', name: 'Tecno Spark 20, 256 ГБ', market: 11500, col: '#a78bfa', desc: 'Брал как второй аппарат, связь держит.', cons: 'Царапина на плёнке.' },
+      { cat: 'phone', kind: 'infinix40', name: 'Infinix Hot 40 Pro, 256 ГБ', market: 12000, col: '#f59e0b', desc: 'Экран без выгораний, комплект почти весь.', cons: 'Мятый угол коробки.' },
       { cat: 'clothes', kind: 'bal_runner', name: 'Balenciaga Runner Graffiti', market: 48000, col: '#ef4444', desc: 'Пара с рук, пыльник есть.', cons: 'Стёрта пятка, граффити поблёкло.' },
       { cat: 'clothes', kind: 'bal_3xl', name: 'Balenciaga 3XL Extreme', market: 64000, col: '#e2e8f0', desc: 'Широкая подошва, запасные шнурки.', cons: 'Пыль в сетке.' },
       { cat: 'clothes', kind: 'bal_defender', name: 'Balenciaga Defender Bouncer', market: 58000, col: '#64748b', desc: 'Протектор живой, без трещин.', cons: 'Тяжёлые, мятый бокс.' },
@@ -705,6 +659,12 @@
       { cat: 'clothes', kind: 'nn_tee', name: 'Number (N)ine Archive Tee', market: 34000, col: '#a8a29e', desc: 'Архивный крой, принт мягкий.', cons: 'Выцвел ворот, микродырка у шва.' },
       { cat: 'clothes', kind: 'mm_replica', name: 'Maison Margiela Replica', market: 39000, col: '#e2e8f0', desc: 'Замша живая, шнурки родные.', cons: 'Залом на мыске.' }
     ];
+    const PHONE_MODELS = CATALOG.filter((c) => c.cat === 'phone');
+    const PART_TYPES = [
+      { id: 'battery', title: 'АКБ 100% (Ориг чип)', mult: 0.06, min: 1200 },
+      { id: 'screen', title: 'Дисплей в сборе (OLED/IPS)', mult: 0.14, min: 2500 },
+      { id: 'back', title: 'Задняя крышка (стекло)', mult: 0.08, min: 1500 }
+    ];
     const GRAILS = [
       { kind: 'raf_riot', name: 'АРХИВ · Raf Simons AW01 Riot Bomber', market: 890000, col: '#4d7c0f', desc: 'Редкий архив 2001 года, нашивки на месте.', cons: 'Выцвела подкладка, без родного чехла.' },
       { kind: 'rick_dunk', name: 'АРХИВ · Rick Owens Dunk OG 2008', market: 540000, col: '#f8fafc', desc: 'Ранний выпуск до смены подошвы, кожа мягкая.', cons: 'Подтёрта пятка, менялись шнурки.' },
@@ -720,6 +680,7 @@
     const state = {
       nick: '', cityId: '', cash: 45000, screen: 'setup', avTab: 'feed', cat: 'all',
       ads: [], grelka: [], detailId: null, detailSide: 'back', chats: [], activeChatId: null, bag: [],
+      bbModel: 'ip16', bbOrders: [], parts: [], activeRepair: null,
       nextId: 1, loan: null, stats: { bought: 0, listed: 0, sold: 0, trips: 0 }, claimed: {},
     };
 
@@ -729,7 +690,7 @@
     const saveGame = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} };
     const loadGame = () => {
       try {
-        const p = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem('perekup_os_x_v2') || 'null');
+        const p = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem('perekup_os_14_v1') || 'null');
         if (p && typeof p === 'object') Object.assign(state, p);
       } catch (_) {}
     };
@@ -743,6 +704,22 @@
         const d = new Date(), h = (d.getUTCHours() + 3) % 24, m = d.getUTCMinutes();
         el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       }
+    }
+
+    function checkDeliveries() {
+      if (!Array.isArray(state.bbOrders)) state.bbOrders = [];
+      if (!Array.isArray(state.parts)) state.parts = [];
+      const now = Date.now();
+      let arrived = false;
+      state.bbOrders = state.bbOrders.filter((o) => {
+        if (now >= o.arriveAt) {
+          state.parts.push({ id: state.nextId++, kind: o.kind, modelName: o.modelName, partType: o.partType, partTitle: o.partTitle });
+          arrived = true;
+          return false;
+        }
+        return true;
+      });
+      if (arrived) saveGame();
     }
 
     function resolveKind(kind, name = '') {
@@ -780,15 +757,32 @@
     }
 
     const APPLE_LOGO = `<g transform="translate(50,55) scale(0.58)"><path d="M4.2 -12C1.7 -12 0.4 -10.3 -1 -10.3C-2.4 -10.3 -4 -12 -5.8 -12C-8.5 -12 -10.6 -9.6 -10.6 -5.9C-10.6 -1.5 -7.4 3.6 -5 3.6C-3.7 3.6 -2.7 2.8 -1.2 2.8C0.4 2.8 1.2 3.6 2.6 3.6C5 3.6 8 -1.2 8 -3.8C5.7 -4.8 5.3 -7.9 7.6 -9.2C6.6 -11 5.3 -12 4.2 -12Z" fill="rgba(255,255,255,0.68)"/><path d="M-0.4 -13.1C-0.4 -15.1 1.1 -16.8 3 -16.9C3.1 -14.9 1.6 -13.2 -0.4 -13.1Z" fill="rgba(255,255,255,0.68)"/></g>`;
-
     const LENS = (cx, cy, r = 4.6) => `
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="#090d16" stroke="#94a3b8" stroke-width="1.2"/>
       <circle cx="${cx}" cy="${cy}" r="${r * 0.56}" fill="#0f172a" stroke="#38bdf8" stroke-width="0.6"/>
       <circle cx="${cx - r * 0.25}" cy="${cy - r * 0.25}" r="${r * 0.2}" fill="#7dd3fc" opacity="0.85"/>
     `;
 
-    function renderPhoneSvg(k, col, side = 'back') {
+    function screenMarksSvg(fx = {}) {
+      let out = '';
+      if (fx.screenLine === 'hair') {
+        out += `<path d="M35 48 Q46 58 43 72" stroke="rgba(255,255,255,0.42)" stroke-width="0.7" fill="none"/>`;
+      } else if (fx.screenLine === 'crack' || fx.brokenScreen) {
+        out += `<path d="M31 32 L47 54 L41 66 L58 88 M47 54 L65 46 M41 66 L30 78" stroke="rgba(255,255,255,0.82)" stroke-width="1.2" fill="none"/>`;
+      }
+      if (fx.chinFake) {
+        out += `<rect x="25" y="113" width="50" height="12" rx="4" fill="#040508"/>`;
+      }
+      return out;
+    }
+    function backMarksSvg(fx = {}) {
+      if (!fx.brokenBack) return '';
+      return `<path d="M36 44 L52 62 L44 82 L64 106 M52 62 L69 52" stroke="rgba(255,255,255,0.75)" stroke-width="1.3" fill="none"/>`;
+    }
+
+    function renderPhoneSvg(k, col, side = 'back', fx = {}) {
       const isFront = side === 'front';
+      const sOverlay = isFront ? screenMarksSvg(fx) : backMarksSvg(fx);
       if (k === 'ip4s') {
         if (isFront) {
           return `<svg width="104" height="140" viewBox="0 0 100 136" fill="none">
@@ -799,34 +793,30 @@
             <rect x="29" y="25" width="42" height="78" rx="1.5" fill="url(#ip4g)"/>
             <defs><linearGradient id="ip4g" x1="29" y1="25" x2="71" y2="103" gradientUnits="userSpaceOnUse"><stop stop-color="#1d4ed8"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
             <text x="50" y="52" text-anchor="middle" fill="#fff" font-size="13" font-weight="300">9:41</text>
-            <text x="50" y="61" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="5">iOS 6 · 3G</text>
-            <rect x="33" y="92" width="34" height="7" rx="3.5" fill="rgba(255,255,255,0.16)"/>
-            <text x="50" y="97" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="4.2">разблокируйте</text>
             <circle cx="50" cy="114" r="6.2" fill="#07080c" stroke="#334155" stroke-width="1.2"/>
             <rect x="47.8" y="111.8" width="4.4" height="4.4" rx="1.1" stroke="#64748b" stroke-width="0.9"/>
+            ${sOverlay}
           </svg>`;
         }
         return `<svg width="104" height="140" viewBox="0 0 100 136" fill="none">
           <rect x="24" y="8" width="52" height="120" rx="10" fill="#141821" stroke="#cbd5e1" stroke-width="3"/>
           <rect x="27" y="11" width="46" height="114" rx="8" fill="#1b202c"/>
-          <path d="M27 19L73 65V117C73 121.4 69.4 125 65 125H27V19Z" fill="rgba(255,255,255,0.04)"/>
           ${LENS(35, 19, 4.2)}
           <circle cx="43.5" cy="19" r="2" fill="#fef3c7" stroke="#64748b" stroke-width="0.7"/>
           ${APPLE_LOGO}
-          <text x="50" y="109" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="6.5" font-weight="700" letter-spacing="0.5">iPhone</text>
+          <text x="50" y="109" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="6.5" font-weight="700">iPhone</text>
+          ${sOverlay}
         </svg>`;
       }
       if (k === 'ip5s') {
         if (isFront) {
           return `<svg width="104" height="140" viewBox="0 0 100 136" fill="none">
             <rect x="26" y="6" width="48" height="124" rx="9" fill="#f8fafc" stroke="#f59e0b" stroke-width="2.6"/>
-            <rect x="44" y="13" width="12" height="2" rx="1" fill="#94a3b8"/>
-            <circle cx="50" cy="9.8" r="1.3" fill="#334155"/>
             <rect x="30" y="21" width="40" height="88" rx="1.5" fill="url(#ip5g)"/>
             <defs><linearGradient id="ip5g" x1="30" y1="21" x2="70" y2="109" gradientUnits="userSpaceOnUse"><stop stop-color="#0284c7"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient></defs>
             <text x="50" y="47" text-anchor="middle" fill="#fff" font-size="13" font-weight="200">9:41</text>
-            <text x="50" y="102" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="4.8">&gt; разблокируйте</text>
             <circle cx="50" cy="119" r="5.8" fill="#f1f5f9" stroke="#d97706" stroke-width="1.6"/>
+            ${sOverlay}
           </svg>`;
         }
         return `<svg width="104" height="140" viewBox="0 0 100 136" fill="none">
@@ -834,10 +824,10 @@
           <path d="M27.5 14C27.5 10.4 30.4 7.5 34 7.5H66C69.6 7.5 72.5 10.4 72.5 14V23H27.5V14Z" fill="#f8fafc"/>
           <path d="M27.5 113H72.5V122C72.5 125.6 69.6 128.5 66 128.5H34C30.4 128.5 27.5 125.6 27.5 122V113Z" fill="#f8fafc"/>
           ${LENS(35, 15.5, 3.8)}
-          <circle cx="42" cy="15.5" r="1" fill="#475569"/>
           <rect x="45.5" y="12.5" width="3.4" height="6" rx="1.7" fill="#fef08a" stroke="#94a3b8" stroke-width="0.6"/>
           ${APPLE_LOGO}
           <text x="50" y="105" text-anchor="middle" fill="#78350f" font-size="6.5" font-weight="700">iPhone</text>
+          ${sOverlay}
         </svg>`;
       }
       if (k === 'ipx') {
@@ -848,6 +838,7 @@
             <defs><linearGradient id="ipxg" x1="26" y1="9" x2="74" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#ec4899"/><stop offset="0.5" stop-color="#6366f1"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
             <path d="M37 9.5H63V13.5C63 15.2 61.6 16.5 60 16.5H40C38.4 16.5 37 15.2 37 13.5V9.5Z" fill="#05070b"/>
             <text x="50" y="42" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">9:41</text>
+            ${sOverlay}
             <rect x="41" y="121" width="18" height="2" rx="1" fill="rgba(255,255,255,0.75)"/>
           </svg>`;
         }
@@ -858,7 +849,7 @@
           <circle cx="34.5" cy="26" r="1.8" fill="#fef3c7"/>
           ${LENS(34.5, 32.8, 3.8)}
           <g transform="translate(50,62) scale(0.62)"><path d="M4.2 -12C1.7 -12 0.4 -10.3 -1 -10.3C-2.4 -10.3 -4 -12 -5.8 -12C-8.5 -12 -10.6 -9.6 -10.6 -5.9C-10.6 -1.5 -7.4 3.6 -5 3.6C-3.7 3.6 -2.7 2.8 -1.2 2.8C0.4 2.8 1.2 3.6 2.6 3.6C5 3.6 8 -1.2 8 -3.8C5.7 -4.8 5.3 -7.9 7.6 -9.2C6.6 -11 5.3 -12 4.2 -12Z" fill="#64748b"/><path d="M-0.4 -13.1C-0.4 -15.1 1.1 -16.8 3 -16.9C3.1 -14.9 1.6 -13.2 -0.4 -13.1Z" fill="#64748b"/></g>
-          <text x="50" y="114" text-anchor="middle" fill="#64748b" font-size="6.5" font-weight="700">iPhone</text>
+          ${sOverlay}
         </svg>`;
       }
       if (k === 'ip11pro') {
@@ -869,6 +860,7 @@
             <defs><linearGradient id="ip11g" x1="25" y1="9" x2="75" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#10b981"/><stop offset="0.6" stop-color="#064e3b"/><stop offset="1" stop-color="#020617"/></linearGradient></defs>
             <path d="M36 9.5H64V13.8C64 15.5 62.6 16.8 61 16.8H39C37.4 16.8 36 15.5 36 13.8V9.5Z" fill="#05070b"/>
             <text x="50" y="42" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">9:41</text>
+            ${sOverlay}
             <rect x="41" y="121" width="18" height="2" rx="1" fill="rgba(255,255,255,0.75)"/>
           </svg>`;
         }
@@ -879,8 +871,8 @@
           ${LENS(33.5, 28.5, 4.1)}
           ${LENS(44, 23, 4.1)}
           <circle cx="44" cy="15.5" r="1.8" fill="#fef3c7"/>
-          <circle cx="44" cy="30" r="1.2" fill="#0f172a"/>
           ${APPLE_LOGO}
+          ${sOverlay}
         </svg>`;
       }
       if (k === 'ip13mini') {
@@ -891,6 +883,7 @@
             <defs><linearGradient id="ip13g" x1="28" y1="14" x2="72" y2="122" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>
             <path d="M40 14.2H60V17.8C60 19.2 58.9 20.3 57.5 20.3H42.5C41.1 20.3 40 19.2 40 17.8V14.2Z" fill="#05070b"/>
             <text x="50" y="46" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">9:41</text>
+            ${sOverlay}
             <rect x="42" y="117" width="16" height="2" rx="1" fill="rgba(255,255,255,0.75)"/>
           </svg>`;
         }
@@ -901,6 +894,7 @@
           ${LENS(44.8, 30.8, 3.9)}
           <circle cx="45.2" cy="20.5" r="1.7" fill="#fef3c7"/>
           ${APPLE_LOGO}
+          ${sOverlay}
         </svg>`;
       }
       if (k === 'ip16') {
@@ -910,8 +904,8 @@
             <rect x="25" y="9" width="50" height="118" rx="11.5" fill="url(#ip16g)"/>
             <defs><linearGradient id="ip16g" x1="25" y1="9" x2="75" y2="127" gradientUnits="userSpaceOnUse"><stop stop-color="#3b82f6"/><stop offset="0.55" stop-color="#1d4ed8"/><stop offset="1" stop-color="#090d16"/></linearGradient></defs>
             <rect x="41.5" y="13.5" width="17" height="4.8" rx="2.4" fill="#020305"/>
-            <circle cx="54.5" cy="15.9" r="1.2" fill="#1e293b"/>
             <text x="50" y="43" text-anchor="middle" fill="#fff" font-size="14.5" font-weight="800">9:41</text>
+            ${sOverlay}
             <rect x="41" y="122" width="18" height="2" rx="1" fill="rgba(255,255,255,0.8)"/>
           </svg>`;
         }
@@ -922,6 +916,7 @@
           ${LENS(34.2, 30.5, 4.3)}
           <circle cx="45.5" cy="21" r="2" fill="#fef3c7"/>
           ${APPLE_LOGO}
+          ${sOverlay}
         </svg>`;
       }
       if (k === 'ip16pro') {
@@ -931,8 +926,8 @@
             <rect x="23.8" y="7.8" width="52.4" height="120.4" rx="12" fill="url(#ip16pg)"/>
             <defs><linearGradient id="ip16pg" x1="24" y1="8" x2="76" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#f59e0b"/><stop offset="0.45" stop-color="#78350f"/><stop offset="1" stop-color="#090a0f"/></linearGradient></defs>
             <rect x="41.5" y="12.5" width="17" height="4.8" rx="2.4" fill="#020305"/>
-            <circle cx="54.5" cy="14.9" r="1.2" fill="#1e293b"/>
             <text x="50" y="42" text-anchor="middle" fill="#fff" font-size="14.5" font-weight="800">9:41</text>
+            ${sOverlay}
             <rect x="41" y="123" width="18" height="2" rx="1" fill="rgba(255,255,255,0.8)"/>
           </svg>`;
         }
@@ -945,6 +940,7 @@
           <circle cx="45" cy="14.8" r="2" fill="#fef3c7"/>
           <circle cx="45" cy="31.2" r="2.1" fill="#090b10" stroke="#64748b" stroke-width="0.7"/>
           ${APPLE_LOGO}
+          ${sOverlay}
         </svg>`;
       }
       if (k === 'nothing3a') {
@@ -953,9 +949,8 @@
             <rect x="22" y="6" width="56" height="124" rx="12" fill="#090b10" stroke="#e2e8f0" stroke-width="2.4"/>
             <rect x="25" y="9" width="50" height="118" rx="9.5" fill="#11131a"/>
             <circle cx="50" cy="14.5" r="2" fill="#020305" stroke="#475569" stroke-width="0.7"/>
-            <circle cx="38" cy="40" r="1.4" fill="#fff"/><circle cx="43" cy="40" r="1.4" fill="#fff"/><circle cx="38" cy="45" r="1.4" fill="#fff"/><circle cx="43" cy="45" r="1.4" fill="#fff"/><circle cx="43" cy="50" r="1.4" fill="#fff"/>
-            <circle cx="57" cy="40" r="1.4" fill="#fff"/><circle cx="62" cy="40" r="1.4" fill="#fff"/><circle cx="57" cy="45" r="1.4" fill="#fff"/><circle cx="62" cy="50" r="1.4" fill="#fff"/>
             <text x="50" y="64" text-anchor="middle" fill="#94a3b8" font-size="5" letter-spacing="1.5">NOTHING OS</text>
+            ${sOverlay}
           </svg>`;
         }
         return `<svg width="104" height="140" viewBox="0 0 100 136" fill="none">
@@ -964,12 +959,10 @@
           ${LENS(36, 20, 3.8)}
           ${LENS(46, 20, 3.8)}
           ${LENS(56, 20, 3.8)}
-          <circle cx="65" cy="20" r="1.6" fill="#fef3c7"/>
           <path d="M36 56A14 14 0 1 1 64 56" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
           <path d="M64 62A14 14 0 1 1 36 62" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="50" cy="59" r="9" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 2"/>
           <line x1="50" y1="84" x2="50" y2="112" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="50" cy="117" r="1.8" fill="#ef4444"/>
+          ${sOverlay}
         </svg>`;
       }
       const isInf = k === 'infinix40';
@@ -980,9 +973,8 @@
           <rect x="22" y="6" width="56" height="124" rx="11" fill="#090b10" stroke="${rimCol}" stroke-width="2.4"/>
           <rect x="25" y="9" width="50" height="118" rx="8.5" fill="url(#andg)"/>
           <defs><linearGradient id="andg" x1="25" y1="9" x2="75" y2="127" gradientUnits="userSpaceOnUse"><stop stop-color="${rimCol}"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
-          <rect x="42" y="13" width="16" height="4" rx="2" fill="#020305"/>
           <text x="50" y="45" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">09:41</text>
-          <text x="50" y="55" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="5">${isInf ? 'XOS · 120Hz' : 'HiOS · Spark'}</text>
+          ${sOverlay}
         </svg>`;
       }
       return `<svg width="104" height="140" viewBox="0 0 100 136" fill="none">
@@ -991,111 +983,61 @@
         ${LENS(33.5, 17.5, 4.5)}
         ${LENS(33.5, 30.5, 4.5)}
         ${LENS(45.5, 24, 4.3)}
-        <circle cx="45.5" cy="15" r="2.2" fill="#fef3c7"/>
-        <text x="31" y="116" fill="${rimCol}" font-size="6.5" font-weight="800" letter-spacing="0.8">${isInf ? 'INFINIX' : 'TECNO'}</text>
+        <text x="31" y="116" fill="${rimCol}" font-size="6.5" font-weight="800">${isInf ? 'INFINIX' : 'TECNO'}</text>
+        ${sOverlay}
       </svg>`;
     }
 
-    function itemIcon(kind, col, side = 'back', name = '') {
+    function itemIcon(kind, col, side = 'back', name = '', fx = {}) {
       const k = resolveKind(kind, name);
       if (k.startsWith('ip') || k === 'nothing3a' || k === 'tecno20' || k === 'infinix40') {
-        return renderPhoneSvg(k, col, side);
+        return renderPhoneSvg(k, col, side, fx);
       }
       if (k === 'bal_runner') {
         return `<svg width="124" height="86" viewBox="0 0 132 92" fill="none">
           <path d="M16 58L34 30L50 38C64 43 82 40 104 47C114 50 118 58 115 65H16V58Z" fill="#1e2433" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/>
           <path d="M26 56L40 37L55 46L46 60H26V56Z" fill="#ef4444" opacity="0.85"/>
-          <path d="M58 45L74 44L84 58H55L58 45Z" fill="#94a3b8" opacity="0.55"/>
           <path d="M12 65H118L122 72C122 75 118 77 113 77H16C12 77 10 74 11 70L12 65Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
-          <path d="M24 71H42M54 71H74M86 71H108" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M36 69L44 74M72 68L66 75M95 69L101 74" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>
         </svg>`;
       }
       if (k === 'bal_3xl') {
         return `<svg width="124" height="86" viewBox="0 0 132 92" fill="none">
           <path d="M22 57L38 30L54 38C66 42 82 41 100 48C108 51 111 57 109 63H22V57Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M38 45L54 41M42 50L58 46M46 55L62 51" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
           <path d="M8 65L18 62H112L125 67C126 71 122 75 115 75H13C8 75 6 70 8 65Z" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
-          <path d="M18 69H112" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
-          <path d="M104 53C113 52 117 59 111 64" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
         </svg>`;
       }
       if (k === 'bal_defender') {
         return `<svg width="124" height="86" viewBox="0 0 132 92" fill="none">
           <path d="M22 54L38 28L55 36C68 41 84 40 102 47C109 50 112 55 110 60H22V54Z" fill="#181b24" stroke="#94a3b8" stroke-width="2.2" stroke-linejoin="round"/>
           <path d="M14 60C38 56 94 56 118 60C115 72 95 79 66 79C37 79 17 72 14 60Z" fill="#090b10" stroke="#64748b" stroke-width="2.2"/>
-          <path d="M22 69L26 75M36 72L39 78M51 74L53 80M66 74L66 80M81 74L79 80M96 72L93 78M110 69L106 75" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
         </svg>`;
       }
-      if (k === 'rick_geo') {
+      if (k === 'rick_geo' || k === 'rick_dunk') {
         return `<svg width="124" height="86" viewBox="0 0 132 92" fill="none">
-          <path d="M32 14L48 18L52 44C66 47 84 47 104 53C111 55 113 61 111 66H30V14H32Z" fill="#0f1117" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M84 51C96 51 108 54 111 66H84V51Z" fill="#f8fafc"/>
-          <line x1="36" y1="24" x2="36" y2="62" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="2 2"/>
+          <path d="M32 14L48 18L52 44C66 47 84 47 104 53C111 55 113 61 111 66H30V14H32Z" fill="${k === 'rick_dunk' ? '#f8fafc' : '#0f1117'}" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/>
           <rect x="28" y="66" width="85" height="9" rx="2.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
-        </svg>`;
-      }
-      if (k === 'rick_dunk') {
-        return `<svg width="124" height="86" viewBox="0 0 132 92" fill="none">
-          <path d="M30 16L46 20L50 43C66 46 86 46 105 53C112 55 114 61 112 66H28V16H30Z" fill="#f8fafc" stroke="#ff453a" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M38 48C54 54 74 52 92 46L87 53C70 59 50 60 36 53L38 48Z" fill="#0f172a"/>
-          <rect x="26" y="66" width="88" height="9" rx="2.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
         </svg>`;
       }
       if (k === 'mm_replica') {
         return `<svg width="124" height="86" viewBox="0 0 132 92" fill="none">
           <path d="M22 57L36 36L52 43C66 46 84 46 104 52C111 54 113 59 111 64H22V57Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M82 49L104 52C111 54 113 59 111 64H80L82 49Z" fill="#cbd5e1"/>
           <rect x="20" y="64" width="93" height="8" rx="3" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
         </svg>`;
       }
       if (k === 'bb_belt' || k === 'alyx_belt') {
-        if (k === 'bb_belt') {
-          return `<svg width="124" height="80" viewBox="0 0 132 86" fill="none">
-            <rect x="12" y="34" width="108" height="18" rx="9" fill="#18181b" stroke="#ffd60a" stroke-width="2.2"/>
-            <circle cx="24" cy="43" r="2.2" fill="#fff"/><circle cx="34" cy="43" r="2.2" fill="#38bdf8"/><circle cx="44" cy="43" r="2.2" fill="#fff"/>
-            <circle cx="88" cy="43" r="2.2" fill="#fff"/><circle cx="98" cy="43" r="2.2" fill="#f43f5e"/><circle cx="108" cy="43" r="2.2" fill="#fff"/>
-            <ellipse cx="66" cy="43" rx="16" ry="13" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
-            <ellipse cx="66" cy="43" rx="9" ry="6.5" fill="#18181b"/>
-          </svg>`;
-        }
         return `<svg width="124" height="80" viewBox="0 0 132 86" fill="none">
-          <rect x="12" y="35" width="108" height="16" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
-          <rect x="46" y="29" width="40" height="28" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.8"/>
-          <line x1="66" y1="29" x2="66" y2="57" stroke="#0f172a" stroke-width="2.5"/>
-          <circle cx="55" cy="43" r="3" fill="#0f172a"/><circle cx="77" cy="43" r="3" fill="#0f172a"/>
+          <rect x="12" y="34" width="108" height="18" rx="9" fill="#18181b" stroke="${col}" stroke-width="2.2"/>
+          <ellipse cx="66" cy="43" rx="16" ry="13" fill="${col}" stroke="#fff" stroke-width="1.6"/>
         </svg>`;
       }
       if (k === 'vet_titanic' || k === 'uc_arts' || k === 'nn_tee' || k === 'nn_touch') {
-        if (k === 'vet_titanic') {
-          return `<svg width="112" height="90" viewBox="0 0 120 96" fill="none">
-            <path d="M40 16L60 23L60 84H34V42L24 49L14 34L40 16Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M60 23L80 16L106 34L96 49L86 42V84H60V23Z" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="60" cy="49" r="10" fill="#0284c7" stroke="#fff" stroke-width="1.4"/>
-            <path d="M53 51L67 47" stroke="#fff" stroke-width="2"/>
-          </svg>`;
-        }
-        const tFill = k === 'uc_arts' ? '#14532d' : k === 'nn_touch' ? '#4c0519' : '#292524';
         return `<svg width="112" height="90" viewBox="0 0 120 96" fill="none">
-          <path d="M40 16L60 23L80 16L106 34L96 49L86 42V84H34V42L24 49L14 34L40 16Z" fill="${tFill}" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
-          <rect x="46" y="36" width="28" height="24" rx="3" fill="rgba(255,255,255,0.12)" stroke="${col}" stroke-width="1.2"/>
-          <text x="60" y="51" text-anchor="middle" fill="#fff" font-size="8" font-weight="800">${k === 'uc_arts' ? 'AW05' : k === 'nn_touch' ? '9 · 03' : '(N)INE'}</text>
+          <path d="M40 16L60 23L80 16L106 34L96 49L86 42V84H34V42L24 49L14 34L40 16Z" fill="#1e293b" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
         </svg>`;
       }
-      const hFill = k === 'bal_pol_hoodie' ? '#1e3a8a' : k === 'raf_riot' ? '#365314' : k === 'ch_zip' ? '#18181b' : '#1e1b2e';
-      const emblem = k === 'bal_pol_hoodie'
-        ? `<path d="M48 42H72" stroke="#ef4444" stroke-width="2.5"/><path d="M48 46H72" stroke="#fff" stroke-width="2.5"/><text x="60" y="54" text-anchor="middle" fill="#fff" font-size="5.5" font-weight="800">BALENCIAGA</text>`
-        : k === 'ch_zip'
-        ? `<line x1="60" y1="24" x2="60" y2="84" stroke="#e2e8f0" stroke-width="2"/><path d="M60 36V48M56 40H64" stroke="#e2e8f0" stroke-width="2.2"/>`
-        : k === 'raf_riot'
-        ? `<rect x="44" y="34" width="13" height="14" fill="#ef4444"/><rect x="62" y="36" width="14" height="11" fill="#facc15"/><rect x="46" y="52" width="28" height="10" fill="#e2e8f0"/>`
-        : `<text x="60" y="47" text-anchor="middle" fill="${col}" font-size="7.5" font-weight="900">${k === 'vet_tfd' ? 'TFD' : k === 'vet_sf' ? 'VETEMENTS' : 'METAL'}</text>`;
-
       return `<svg width="112" height="90" viewBox="0 0 120 96" fill="none">
-        <path d="M42 15C42 8 78 8 78 15L104 33L94 50L84 42V84H36V42L26 50L16 33L42 15Z" fill="${hFill}" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M46 15C46 23 74 23 74 15" stroke="${col}" stroke-width="1.6"/>
+        <path d="M42 15C42 8 78 8 78 15L104 33L94 50L84 42V84H36V42L26 50L16 33L42 15Z" fill="#1e1b2e" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
         <rect x="44" y="58" width="32" height="14" rx="4" stroke="${col}" stroke-width="1.5" fill="rgba(0,0,0,0.2)"/>
-        ${emblem}
       </svg>`;
     }
 
@@ -1114,26 +1056,66 @@
       state.loan.penalized = true; state.cash -= state.loan.left;
     }
 
+    function makePhoneCondition(tpl) {
+      const batteryHealth = Math.random() < 0.45 ? (68 + Math.floor(Math.random() * 16)) : (92 + Math.floor(Math.random() * 9));
+      const brokenScreen = Math.random() < 0.25;
+      const brokenBack = Math.random() < 0.25;
+      return { batteryHealth, brokenScreen, brokenBack };
+    }
+
+    function calcPhoneDamageMult(it) {
+      let mult = 1;
+      if ((it.batteryHealth || 100) < 85) mult -= 0.14;
+      if (it.brokenScreen) mult -= 0.26;
+      if (it.brokenBack) mult -= 0.16;
+      return Math.max(0.35, mult);
+    }
+
     function makeAd(city = getCity()) {
       const tpl = CATALOG.at(Math.floor(Math.random() * CATALOG.length));
-      let ask = Math.round((tpl.market * city.mult * (0.64 + Math.random() * 0.32)) / 100) * 100;
+      const isPhone = tpl.cat === 'phone';
+      const cond = isPhone ? makePhoneCondition(tpl) : { batteryHealth: 100, brokenScreen: false, brokenBack: false };
+      const dmgMult = isPhone ? calcPhoneDamageMult(cond) : 1;
+
+      let ask = Math.round((tpl.market * city.mult * dmgMult * (0.64 + Math.random() * 0.32)) / 100) * 100;
       let floor = Math.round((ask * (0.76 + Math.random() * 0.13)) / 100) * 100;
-      const lockedAcc = /iPhone/i.test(tpl.name) && Math.random() < 0.42;
-      let cons = tpl.cons;
+      const lockedAcc = isPhone && Math.random() < 0.35;
+
+      const extraCons = [];
+      if (cond.batteryHealth < 85) extraCons.push(`АКБ ${cond.batteryHealth}% (просит сервис)`);
+      if (cond.brokenScreen) extraCons.push('битое стекло экрана');
+      if (cond.brokenBack) extraCons.push('трещина на задней крышке');
       if (lockedAcc) {
         ask = Math.max(2500, Math.round((ask * 0.62) / 100) * 100);
         floor = Math.max(2000, Math.round((floor * 0.62) / 100) * 100);
-        cons = `${cons} Аккаунт залочен (нужен байпас).`;
+        extraCons.push('аккаунт залочен (нужен байпас)');
       }
-      const fake = Math.random() < (tpl.cat === 'clothes' ? 0.36 : 0.24);
-      const probes = tpl.cat === 'phone'
-        ? [{ label: 'Экран', kind: 'line' }, { label: 'Камера', kind: 'line' }, { label: 'IMEI лотка', kind: 'tag' }, { label: 'Пломбы', kind: 'tag' }]
-        : [{ label: 'Шейная бирка', kind: 'tag' }, { label: 'Вош-тег', kind: 'tag' }, { label: 'Шов', kind: 'tag' }, { label: 'Бокс / чек', kind: 'tag' }];
-      const badIdx = fake ? Math.floor(Math.random() * probes.length) : -1;
-      const lineIdx = tpl.cat === 'phone' ? Math.floor(Math.random() * 2) : -1;
+      const cons = extraCons.length ? `${tpl.cons} Доп. косяки: ${extraCons.join(', ')}.` : tpl.cons;
+
+      const fake = Math.random() < (isPhone ? 0.26 : 0.36);
+      const fakePart = fake ? (isPhone ? ['chin', 'camera', 'sim'][Math.floor(Math.random() * 3)] : 'tag') : '';
+      const screenLine = isPhone ? (cond.brokenScreen ? 'crack' : (Math.random() < 0.38 ? 'hair' : '')) : '';
+
+      const probes = isPhone
+        ? [
+            { id: 'screen', side: 'front', label: 'Экран', style: 'left:24%;top:15%;width:52%;height:65%;', bad: false },
+            { id: 'chin', side: 'front', label: 'Нижняя рамка', style: 'left:24%;top:81%;width:52%;height:14%;', bad: fakePart === 'chin' },
+            { id: 'camera', side: 'back', label: 'Блок камер', style: 'left:24%;top:9%;width:32%;height:24%;', bad: fakePart === 'camera' },
+            { id: 'back', side: 'back', label: 'Задняя крышка', style: 'left:26%;top:35%;width:48%;height:56%;', bad: false },
+            { id: 'sim', side: 'back', label: 'Боковая грань / кнопки', style: 'left:75%;top:28%;width:14%;height:36%;', bad: fakePart === 'sim' }
+          ]
+        : [
+            { label: 'Шейная бирка', bad: fake },
+            { label: 'Вош-тег', bad: false },
+            { label: 'Шов', bad: false },
+            { label: 'Бокс / чек', bad: false }
+          ];
+
       return {
-        id: state.nextId++, ...tpl, cons, city: city.name, ask, floor, fake, lockedAcc, paidCheck: false, taps: 0, probeMsg: '',
-        probes: probes.map((p, idx) => ({ ...p, bad: idx === badIdx, line: idx === lineIdx ? (Math.random() < 0.5 ? 'hair' : 'crack') : '', seen: false })),
+        id: state.nextId++, ...tpl, ...cond, screenLine, fakePart, cons, city: city.name,
+        ask: Math.max(1500, ask), floor: Math.max(1200, floor), fake, lockedAcc,
+        paidCheck: false, taps: 0, probeMsg: '',
+        probes: probes.map((p) => ({ ...p, seen: false })),
       };
     }
 
@@ -1146,28 +1128,22 @@
       const badIdx = fake ? Math.floor(Math.random() * labels.length) : -1;
       return {
         id: state.nextId++, cat: 'clothes', ...g, city: city.name, ask, floor, fake, rare: true, lockedAcc: false, paidCheck: false, taps: 0, probeMsg: '',
-        probes: labels.map((label, idx) => ({ label, kind: 'tag', bad: idx === badIdx, line: '', seen: false })),
+        probes: labels.map((label, idx) => ({ label, bad: idx === badIdx, seen: false })),
       };
     }
 
     function makeGrelkaLot() {
       const pool = [...CATALOG, ...GRAILS.map((g) => ({ cat: 'clothes', ...g }))];
       const tpl = pool.at(Math.floor(Math.random() * pool.length));
-      const discount = 0.44 + Math.random() * 0.16; // 44% - 60% от рынка
+      const isPhone = tpl.cat === 'phone';
+      const cond = isPhone ? makePhoneCondition(tpl) : { batteryHealth: 100, brokenScreen: false, brokenBack: false };
+      const discount = 0.44 + Math.random() * 0.16;
       const price = Math.max(1500, Math.round((tpl.market * discount) / 100) * 100);
-      const fake = Math.random() < 0.72; // 72% шанс на паль
-      const lockedAcc = /iPhone/i.test(tpl.name) && Math.random() < 0.35;
+      const fake = Math.random() < 0.72;
+      const lockedAcc = isPhone && Math.random() < 0.32;
       return {
-        id: state.nextId++,
-        cat: tpl.cat,
-        kind: tpl.kind,
-        name: tpl.name,
-        col: tpl.col,
-        market: tpl.market,
-        price,
-        fake,
-        lockedAcc,
-        tag: fake ? 'Без чека · слив' : 'Срочный слив',
+        id: state.nextId++, cat: tpl.cat, kind: tpl.kind, name: tpl.name, col: tpl.col,
+        market: tpl.market, price, fake, lockedAcc, ...cond,
       };
     }
 
@@ -1186,7 +1162,7 @@
 
     function openScreen(name) {
       state.screen = name;
-      ['setup', 'home', 'avito', 'grelka', 'bag', 'rdz', 'rating', 'bank', 'tasks', 'jb'].forEach((s) => document.getElementById(`scr-${s}`).classList.toggle('hidden', s !== name));
+      ['setup', 'home', 'avito', 'grelka', 'bb', 'repair', 'bag', 'rdz', 'rating', 'bank', 'tasks', 'jb'].forEach((s) => document.getElementById(`scr-${s}`).classList.toggle('hidden', s !== name));
       document.getElementById('home-wrap').classList.toggle('hidden', name === 'setup');
       render();
     }
@@ -1198,6 +1174,7 @@
         ch = {
           id: state.nextId++, side: 'buy', adId: ad.id, cat: ad.cat, kind: ad.kind, name: ad.name, col: ad.col, market: ad.market,
           fake: ad.fake, lockedAcc: Boolean(ad.lockedAcc), checkedFake: ad.probes.some((p) => p.seen && p.bad),
+          batteryHealth: ad.batteryHealth ?? 100, brokenScreen: Boolean(ad.brokenScreen), brokenBack: Boolean(ad.brokenBack),
           current: ad.ask, floor: ad.floor, lowballs: 0, closed: false, done: false,
           log: [{ from: 'other', text: `Привет. Отдам за ${fmt(ad.ask)}, берёшь?` }],
         };
@@ -1232,7 +1209,9 @@
       ch.log.push({ from: 'other', text: 'Сделка закрыта, вещь у тебя.' });
       state.bag.push({
         id: state.nextId++, cat: ch.cat, kind: ch.kind, name: ch.name, col: ch.col, paid: ch.current, market: ch.market,
-        fake: ch.fake, checked: ch.checkedFake, lockedAcc: Boolean(ch.lockedAcc), bolts: [], jb: false, repaired: false, fixed: false, listed: false,
+        fake: ch.fake, checked: ch.checkedFake, lockedAcc: Boolean(ch.lockedAcc),
+        batteryHealth: ch.batteryHealth ?? 100, brokenScreen: Boolean(ch.brokenScreen), brokenBack: Boolean(ch.brokenBack),
+        bolts: [], jb: false, repaired: false, fixed: false, listed: false,
       });
       state.ads = state.ads.filter((a) => a.id !== ch.adId); saveGame(); render();
     }
@@ -1243,7 +1222,8 @@
       if (it.lockedAcc) { const n = document.getElementById('bag-note'); if (n) n.textContent = 'Сначала сними лок аккаунта в «Джейлбрейк».'; return; }
       it.listed = true; state.stats.listed += 1;
       const buyer = BUYER_NICKS.at(Math.floor(Math.random() * BUYER_NICKS.length));
-      const m = getCity().mult * (it.fixed ? 1.12 : 1) * (it.fake ? 0.78 : 1);
+      const dmgMult = it.cat === 'phone' ? calcPhoneDamageMult(it) : 1;
+      const m = getCity().mult * dmgMult * (it.fixed ? 1.12 : 1) * (it.fake ? 0.78 : 1);
       const maxPay = Math.max(1000, Math.round((it.market * m * (0.94 + Math.random() * 0.14)) / 100) * 100);
       const firstBid = Math.min(askPrice, Math.max(500, Math.round((askPrice * (0.74 + Math.random() * 0.12)) / 100) * 100));
       const ch = {
@@ -1275,6 +1255,46 @@
       const got = addIncome(ch.current);
       state.bag = state.bag.filter((x) => x.id !== ch.bagId);
       ch.log.push({ from: 'other', text: `Забрал! На счёт упало ${fmt(got)}.` }); saveGame(); render();
+    }
+
+    function handlePhoneTap(ad, probeIdx, ev) {
+      if (!ad || !ad.paidCheck || ad.taps >= 5) return;
+      const p = ad.probes[probeIdx];
+      if (!p) return;
+      ad.taps += 1;
+      p.seen = true;
+
+      if (ev) {
+        const stage = document.getElementById('det-stage');
+        const rect = stage.getBoundingClientRect();
+        const dot = document.createElement('span');
+        dot.className = 'tap-ripple';
+        dot.style.left = `${ev.clientX - rect.left}px`;
+        dot.style.top = `${ev.clientY - rect.top}px`;
+        stage.appendChild(dot);
+        setTimeout(() => dot.remove(), 480);
+      }
+
+      if (p.id === 'screen') {
+        if (ad.screenLine === 'hair') {
+          ad.screenLine = '';
+          ad.probeMsg = 'Экран: смахнул пальцем — это оказался просто волос на стекле! Матрица целая.';
+        } else if (ad.screenLine === 'crack' || ad.brokenScreen) {
+          ad.probeMsg = 'Экран: проведено ногтем — реальная трещина стекла (нужна замена дисплея на BB).';
+        } else {
+          ad.probeMsg = 'Экран: без трещин и засветов, тач отзывчивый.';
+        }
+      } else if (p.id === 'chin') {
+        ad.probeMsg = p.bad ? 'Нижняя рамка: огромный «подбородок» — экран дешёвый IPS, это ПАЛЬ!' : 'Нижняя рамка: симметричная тонкая рамка, оригинал.';
+      } else if (p.id === 'camera') {
+        ad.probeMsg = p.bad ? 'Блок камер: линзы криво вклеены, муляж лидара — ПАЛЬ!' : 'Блок камер: оптика чистая, сапфировое стекло.';
+      } else if (p.id === 'back') {
+        ad.probeMsg = ad.brokenBack ? 'Задняя крышка: паутина трещин на стекле (нужен прогрев феном и замена).' : 'Задняя крышка: стекло ровное, зазоров нет.';
+      } else if (p.id === 'sim') {
+        ad.probeMsg = p.bad ? 'Боковая грань: шрифт на лотке кривой и кнопки люфтят — ПАЛЬ!' : 'Боковая грань: кнопки щёлкают чётко, гравировка ровная.';
+      }
+      saveGame();
+      renderAvito();
     }
 
     function renderSetup() {
@@ -1325,28 +1345,69 @@
         const isPhone = ad.cat === 'phone';
         const flipBtn = document.getElementById('det-flip');
         const sideLbl = document.getElementById('det-side-label');
+        const tapsPill = document.getElementById('det-taps-pill');
         flipBtn.classList.toggle('hidden', !isPhone);
         sideLbl.classList.toggle('hidden', !isPhone);
+        tapsPill.classList.toggle('hidden', !(isPhone && ad.paidCheck));
         if (isPhone) {
           sideLbl.textContent = state.detailSide === 'front' ? 'Экран (спереди)' : 'Корпус и камеры (сзади)';
           flipBtn.textContent = state.detailSide === 'front' ? '↻ Вид сзади' : '↻ Вид спереди';
+          tapsPill.textContent = `Тыков: ${ad.taps}/5`;
         }
         document.getElementById('det-title').textContent = ad.name;
-        document.getElementById('det-pic').innerHTML = itemIcon(ad.kind, ad.col, state.detailSide, ad.name);
+        const fx = {
+          screenLine: ad.screenLine,
+          brokenScreen: ad.brokenScreen,
+          brokenBack: ad.brokenBack,
+          chinFake: ad.fakePart === 'chin'
+        };
+        document.getElementById('det-pic').innerHTML = itemIcon(ad.kind, ad.col, state.detailSide, ad.name, fx);
+
+        const hsWrap = document.getElementById('det-hotspots');
+        if (isPhone) {
+          hsWrap.innerHTML = ad.probes.map((p, idx) => {
+            if (p.side !== state.detailSide) return '';
+            const cls = !ad.paidCheck ? 'tap-zone' : p.seen ? (p.bad ? 'tap-zone checked-bad' : 'tap-zone checked-ok') : 'tap-zone inspect-active';
+            return `<button type="button" class="${cls}" style="${p.style}" data-phone-tap="${idx}" title="${p.label}"></button>`;
+          }).join('');
+        } else {
+          hsWrap.innerHTML = '';
+        }
+
         document.getElementById('det-price').textContent = fmt(ad.ask);
-        document.getElementById('det-market').textContent = `${ad.city} · Рынок ~${fmt(ad.market)}`;
+        document.getElementById('det-market').textContent = `${ad.city} · Рынок целого ~${fmt(ad.market)}`;
         document.getElementById('det-desc').textContent = ad.desc;
         document.getElementById('det-cons').textContent = ad.cons;
-        const chkBtn = document.getElementById('unlock-check'); chkBtn.classList.toggle('hidden', ad.paidCheck); chkBtn.disabled = state.cash < 2000;
+
+        const chkBtn = document.getElementById('unlock-check');
+        chkBtn.classList.toggle('hidden', ad.paidCheck);
+        chkBtn.disabled = state.cash < 2000;
+
         document.getElementById('det-check-wrap').classList.toggle('hidden', !ad.paidCheck);
-        document.getElementById('det-taps-left').textContent = `Нажатий: ${ad.taps}/5`;
-        document.getElementById('det-tags').innerHTML = ad.probes.map((p, i) => `<button class="tag-btn ${p.seen ? (p.bad ? 'bad' : 'ok') : ''}" data-probe="${i}" ${ad.taps >= 5 ? 'disabled' : ''}>${p.label}${p.seen ? (p.bad ? ' · криво' : ' · ок') : ''}</button>`).join('');
-        document.getElementById('det-probe').textContent = ad.probeMsg;
+        const tagsEl = document.getElementById('det-tags');
+        const tapsHint = document.getElementById('det-taps-left');
+        if (isPhone) {
+          tagsEl.classList.add('hidden');
+          tapsHint.textContent = ad.taps >= 5
+            ? 'Лимит 5 нажатий исчерпан.'
+            : `Тыкай прямо по телефону (экран, крышка, камеры, боковая кнопка). Осталось: ${5 - ad.taps}`;
+        } else {
+          tagsEl.classList.remove('hidden');
+          tapsHint.textContent = `Проверка бирок и швов: ${ad.taps}/5`;
+          tagsEl.innerHTML = ad.probes.map((p, i) => `<button class="tag-btn ${p.seen ? (p.bad ? 'bad' : 'ok') : ''}" data-probe="${i}" ${ad.taps >= 5 ? 'disabled' : ''}>${p.label}${p.seen ? (p.bad ? ' · криво' : ' · ок') : ''}</button>`).join('');
+        }
+
+        const probeBox = document.getElementById('det-probe');
+        probeBox.classList.toggle('hidden', !ad.probeMsg);
+        probeBox.textContent = ad.probeMsg;
         document.getElementById('det-fake').classList.toggle('hidden', !ad.probes.some((p) => p.seen && p.bad));
         return;
       }
       grid.classList.remove('hidden');
-      grid.innerHTML = state.ads.filter((a) => state.cat === 'all' || a.cat === state.cat).map((x) => `<button class="ad" data-ad="${x.id}"><div class="ad-pic">${itemIcon(x.kind, x.col, 'back', x.name)}</div><div class="ad-body"><div class="ad-price">${fmt(x.ask)}</div><div class="ad-title">${x.name}</div><div class="muted">${x.city}</div></div></button>`).join('');
+      grid.innerHTML = state.ads.filter((a) => state.cat === 'all' || a.cat === state.cat).map((x) => {
+        const fx = { screenLine: x.screenLine, brokenScreen: x.brokenScreen, brokenBack: x.brokenBack, chinFake: x.fakePart === 'chin' };
+        return `<button class="ad" data-ad="${x.id}"><div class="ad-pic">${itemIcon(x.kind, x.col, 'back', x.name, fx)}</div><div class="ad-body"><div class="ad-price">${fmt(x.ask)}</div><div class="ad-title">${x.name}</div><div class="muted">${x.city}</div></div></button>`;
+      }).join('');
     }
 
     function renderGrelka() {
@@ -1355,7 +1416,7 @@
       document.getElementById('grelka-reroll').disabled = state.cash < 1500;
       document.getElementById('grelka-grid').innerHTML = state.grelka.map((lot) => `
         <div class="ad" style="display:flex;flex-direction:column;">
-          <div class="ad-pic">${itemIcon(lot.kind, lot.col, 'back', lot.name)}</div>
+          <div class="ad-pic">${itemIcon(lot.kind, lot.col, 'back', lot.name, lot)}</div>
           <div class="ad-body" style="flex:1;justify-content:space-between;">
             <div>
               <div class="ad-price" style="color:#fca5a5;">${fmt(lot.price)}</div>
@@ -1368,13 +1429,133 @@
       `).join('');
     }
 
+    function renderBb() {
+      checkDeliveries();
+      document.getElementById('bb-cash').textContent = fmt(state.cash);
+      const sel = document.getElementById('bb-model-select');
+      sel.innerHTML = PHONE_MODELS.map((m) => `<option value="${m.kind}" ${state.bbModel === m.kind ? 'selected' : ''}>${m.name}</option>`).join('');
+
+      const ordersWrap = document.getElementById('bb-orders-wrap');
+      if (state.bbOrders.length) {
+        ordersWrap.innerHTML = state.bbOrders.map((o) => {
+          const secLeft = Math.max(1, Math.ceil((o.arriveAt - Date.now()) / 1000));
+          return `<div class="glass" style="border-color:rgba(192,132,252,0.45);"><div class="bar" style="margin-bottom:2px;"><strong>В пути: ${o.partTitle}</strong><span style="color:#d8b4fe;font-weight:800;">${secLeft} сек</span></div><div class="muted">Для ${o.modelName} · скоро будет на складе</div></div>`;
+        }).join('');
+      } else {
+        ordersWrap.innerHTML = '';
+      }
+
+      const model = PHONE_MODELS.find((m) => m.kind === state.bbModel) || PHONE_MODELS[0];
+      document.getElementById('bb-parts-list').innerHTML = PART_TYPES.map((pt) => {
+        const price = Math.max(pt.min, Math.round((model.market * pt.mult) / 100) * 100);
+        return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${pt.title}</strong><span>${fmt(price)}</span></div><div class="muted" style="margin-bottom:8px;">Совместимость: ${model.name} · Доставка 60 сек</div><button class="p sm" style="width:100%;" data-bb-buy="${model.kind}:${pt.id}:${price}" ${state.cash < price ? 'disabled' : ''}>Заказать на BB за ${fmt(price)}</button></div>`;
+      }).join('');
+    }
+
+    function renderRepair() {
+      checkDeliveries();
+      document.getElementById('rep-parts-cnt').textContent = `Запчастей: ${state.parts.length}`;
+      const wb = document.getElementById('rep-workbench');
+      const phones = state.bag.filter((it) => it.cat === 'phone');
+
+      if (state.activeRepair) {
+        const { phoneId, partId, partType, step } = state.activeRepair;
+        const phone = state.bag.find((x) => x.id === phoneId);
+        if (!phone) { state.activeRepair = null; return renderRepair(); }
+
+        if (partType === 'back') {
+          const heat = state.activeRepair.heat || 0;
+          wb.innerHTML = `
+            <div class="glass" style="border-color:#fb923c;">
+              <div class="bar"><strong>Замена крышки · ${phone.name}</strong><button class="sm" id="rep-cancel">Отмена</button></div>
+              <div class="muted">Шаг 1: Прогрей заводской клей феном до 100%, чтобы снять битое стекло без сколов.</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${heat}%;"></div></div>
+              <div class="muted" style="margin-bottom:8px;">Температура прогрева: ${heat}%</div>
+              ${heat < 100
+                ? `<button class="a" style="width:100%;" id="rep-heat-btn">🔥 Греть феном (+25%)</button>`
+                : `<button class="g" style="width:100%;" id="rep-finish-btn">Срезать клей и приклеить новую крышку</button>`}
+            </div>
+          `;
+        } else if (partType === 'screen') {
+          const screws = state.activeRepair.screws || 0;
+          wb.innerHTML = `
+            <div class="glass" style="border-color:#fb923c;">
+              <div class="bar"><strong>Замена дисплея · ${phone.name}</strong><button class="sm" id="rep-cancel">Отмена</button></div>
+              <div class="muted">Открути 2 нижних винта Pentalobe и перестегни шлейф дисплея.</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${screws * 50}%;background:#38bdf8;"></div></div>
+              <div class="muted" style="margin-bottom:8px;">Винтов выкручено: ${screws}/2</div>
+              ${screws < 2
+                ? `<button class="b" style="width:100%;" id="rep-screw-btn">🪛 Выкрутить нижний винт</button>`
+                : `<button class="g" style="width:100%;" id="rep-finish-btn">Перестегнуть шлейф и поставить новый экран</button>`}
+            </div>
+          `;
+        } else if (partType === 'battery') {
+          const tabs = state.activeRepair.tabs || 0;
+          wb.innerHTML = `
+            <div class="glass" style="border-color:#fb923c;">
+              <div class="bar"><strong>Замена АКБ · ${phone.name}</strong><button class="sm" id="rep-cancel">Отмена</button></div>
+              <div class="muted">Вытяни 2 проклейки из-под старой батареи, чтобы не порвать их.</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${tabs * 50}%;background:#30d158;"></div></div>
+              <div class="muted" style="margin-bottom:8px;">Проклеек вытянуто: ${tabs}/2</div>
+              ${tabs < 2
+                ? `<button class="a" style="width:100%;" id="rep-tab-btn">🔋 Вытянуть проклейку АКБ</button>`
+                : `<button class="g" style="width:100%;" id="rep-finish-btn">Установить новую АКБ 100%</button>`}
+            </div>
+          `;
+        }
+      } else {
+        wb.innerHTML = '';
+      }
+
+      if (!phones.length) {
+        document.getElementById('rep-phones-list').innerHTML = '<div class="glass muted">На складе нет телефонов для ремонта.</div>';
+        return;
+      }
+
+      document.getElementById('rep-phones-list').innerHTML = phones.map((p) => {
+        const k = resolveKind(p.kind, p.name);
+        const batPart = state.parts.find((x) => x.kind === k && x.partType === 'battery');
+        const scrPart = state.parts.find((x) => x.kind === k && x.partType === 'screen');
+        const backPart = state.parts.find((x) => x.kind === k && x.partType === 'back');
+
+        const needsBat = (p.batteryHealth || 100) < 95;
+        const needsScr = Boolean(p.brokenScreen);
+        const needsBack = Boolean(p.brokenBack);
+
+        return `
+          <div class="glass">
+            <div class="bar" style="margin-bottom:4px;"><strong>${p.name}</strong><span class="muted">АКБ ${p.batteryHealth || 100}%</span></div>
+            <div class="muted" style="margin-bottom:8px;">
+              Экран: ${needsScr ? '<span style="color:#ff453a;">разбит</span>' : 'целый'} ·
+              Крышка: ${needsBack ? '<span style="color:#ff453a;">трещина</span>' : 'целая'}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button class="sm ${batPart && needsBat ? 'g' : ''}" data-start-rep="${p.id}:${batPart ? batPart.id : 0}:battery" ${!(batPart && needsBat) ? 'disabled' : ''}>
+                ${!needsBat ? 'АКБ в норме (100%)' : batPart ? 'Поставить АКБ 100% (есть запчасть)' : 'Нет АКБ на складе (закажи на BB)'}
+              </button>
+              <button class="sm ${scrPart && needsScr ? 'b' : ''}" data-start-rep="${p.id}:${scrPart ? scrPart.id : 0}:screen" ${!(scrPart && needsScr) ? 'disabled' : ''}>
+                ${!needsScr ? 'Дисплей целый' : scrPart ? 'Заменить дисплей (есть запчасть)' : 'Нет дисплея на складе (закажи на BB)'}
+              </button>
+              <button class="sm ${backPart && needsBack ? 'a' : ''}" data-start-rep="${p.id}:${backPart ? backPart.id : 0}:back" ${!(backPart && needsBack) ? 'disabled' : ''}>
+                ${!needsBack ? 'Крышка целая' : backPart ? 'Переклеить заднюю крышку (фен)' : 'Нет крышки на складе (закажи на BB)'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderBag() {
       document.getElementById('bag-count').textContent = `${state.bag.length} шт`;
       document.getElementById('bag-list').innerHTML = state.bag.length ? state.bag.map((it) => {
-        const rec = Math.round((it.market * getCity().mult * (it.fixed ? 1.12 : 1)) / 100) * 100;
+        const dmgMult = it.cat === 'phone' ? calcPhoneDamageMult(it) : 1;
+        const rec = Math.round((it.market * getCity().mult * dmgMult * (it.fixed ? 1.12 : 1)) / 100) * 100;
         const statusTxt = it.lockedAcc ? 'LOCK' : !it.checked ? 'Не проверено' : it.fake ? 'ПАЛЬ' : 'Оригинал';
         const statusCol = it.fake ? '#ff453a' : it.checked ? '#30d158' : '#ffd60a';
-        return `<div class="glass"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><div style="flex:0 0 60px;height:60px;border-radius:12px;background:#10131c;display:grid;place-items:center;overflow:hidden;">${itemIcon(it.kind, it.col, 'back', it.name)}</div><div style="flex:1;min-width:0;"><div class="bar" style="margin-bottom:2px;"><strong>${it.name}</strong><span style="font-size:11px;font-weight:800;color:${statusCol};">${statusTxt}</span></div><div class="muted">Взял: ${fmt(it.paid)} · Рынок: ${fmt(rec)}</div></div></div><div class="row" style="margin-bottom:7px;"><button class="b sm" data-fix="${it.id}" ${it.fixed || it.listed ? 'disabled' : ''}>Подшаманить −1500 ₽</button></div><div class="row"><input type="number" id="ask-${it.id}" value="${rec}" ${it.listed ? 'disabled' : ''}><button class="g sm" data-list="${it.id}" style="flex:0 0 auto;" ${it.listed ? 'disabled' : ''}>${it.listed ? 'В чатах' : 'На Авито'}</button></div></div>`;
+        const condLine = it.cat === 'phone'
+          ? ` · АКБ ${it.batteryHealth || 100}%${it.brokenScreen ? ' · битый экран' : ''}${it.brokenBack ? ' · битая крышка' : ''}`
+          : '';
+        return `<div class="glass"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><div style="flex:0 0 60px;height:60px;border-radius:12px;background:#10131c;display:grid;place-items:center;overflow:hidden;">${itemIcon(it.kind, it.col, 'back', it.name, it)}</div><div style="flex:1;min-width:0;"><div class="bar" style="margin-bottom:2px;"><strong>${it.name}</strong><span style="font-size:11px;font-weight:800;color:${statusCol};">${statusTxt}</span></div><div class="muted">Взял: ${fmt(it.paid)} · Ориентир: ${fmt(rec)}${condLine}</div></div></div><div class="row" style="margin-bottom:7px;"><button class="b sm" data-fix="${it.id}" ${it.fixed || it.listed ? 'disabled' : ''}>Подшаманить −1500 ₽</button></div><div class="row"><input type="number" id="ask-${it.id}" value="${rec}" ${it.listed ? 'disabled' : ''}><button class="g sm" data-list="${it.id}" style="flex:0 0 auto;" ${it.listed ? 'disabled' : ''}>${it.listed ? 'В чатах' : 'На Авито'}</button></div></div>`;
       }).join('') : '<div class="glass muted">Пока пусто — купи вещь в Авито или в Грелке.</div>';
     }
 
@@ -1401,7 +1582,10 @@
     }
 
     function render() {
-      checkLoanPenalty(); const city = getCity(); updateMskClock();
+      checkLoanPenalty();
+      checkDeliveries();
+      const city = getCity();
+      updateMskClock();
       document.getElementById('home-nick').textContent = state.nick || '—';
       const hc = document.getElementById('home-cash'); hc.textContent = fmt(state.cash); hc.className = state.cash < 0 ? 'cash neg' : 'cash';
       document.getElementById('home-loc').textContent = city.name;
@@ -1411,10 +1595,15 @@
       bc.textContent = String(openChats); bc.classList.toggle('hidden', openChats === 0);
       const bb = document.getElementById('badge-bag');
       bb.textContent = String(state.bag.length); bb.classList.toggle('hidden', state.bag.length === 0);
+      const bbb = document.getElementById('badge-bb');
+      const ordCnt = (state.bbOrders || []).length;
+      bbb.textContent = String(ordCnt); bbb.classList.toggle('hidden', ordCnt === 0);
 
       if (state.screen === 'setup') renderSetup();
       if (state.screen === 'avito') renderAvito();
       if (state.screen === 'grelka') renderGrelka();
+      if (state.screen === 'bb') renderBb();
+      if (state.screen === 'repair') renderRepair();
       if (state.screen === 'bag') renderBag();
       if (state.screen === 'rdz') renderRdz();
       if (state.screen === 'rating') renderRating();
@@ -1434,7 +1623,20 @@
     document.getElementById('det-flip').addEventListener('click', () => { state.detailSide = state.detailSide === 'back' ? 'front' : 'back'; renderAvito(); });
     document.getElementById('det-back').addEventListener('click', () => { state.detailId = null; renderAvito(); });
     document.getElementById('unlock-check').addEventListener('click', () => { const ad = state.ads.find((a) => a.id === state.detailId); if (ad && !ad.paidCheck && state.cash >= 2000) { state.cash -= 2000; ad.paidCheck = true; saveGame(); render(); } });
-    document.getElementById('det-tags').addEventListener('click', (e) => { const b = e.target.closest('[data-probe]'), ad = state.ads.find((a) => a.id === state.detailId); if (!b || !ad || ad.taps >= 5) return; const p = ad.probes.at(Number(b.dataset.probe)); ad.taps += 1; p.seen = true; ad.probeMsg = p.line === 'hair' ? `${p.label}: странная полоса — похоже на волос.` : p.line === 'crack' ? `${p.label}: странная полоса — похоже на трещину.` : p.bad ? `${p.label}: криво — пахнет палью.` : `${p.label}: без вопросов.`; saveGame(); renderAvito(); });
+
+    document.getElementById('det-hotspots').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-phone-tap]');
+      const ad = state.ads.find((a) => a.id === state.detailId);
+      if (!btn || !ad) return;
+      if (!ad.paidCheck) {
+        ad.probeMsg = 'Сначала оплати осмотр вживую за 2 000 ₽.';
+        renderAvito();
+        return;
+      }
+      handlePhoneTap(ad, Number(btn.dataset.phoneTap), e);
+    });
+
+    document.getElementById('det-tags').addEventListener('click', (e) => { const b = e.target.closest('[data-probe]'), ad = state.ads.find((a) => a.id === state.detailId); if (!b || !ad || ad.taps >= 5) return; const p = ad.probes.at(Number(b.dataset.probe)); ad.taps += 1; p.seen = true; ad.probeMsg = p.bad ? `${p.label}: криво — пахнет палью.` : `${p.label}: без вопросов.`; saveGame(); renderAvito(); });
     document.getElementById('open-deal').addEventListener('click', () => { if (state.detailId) startDealChat(state.detailId); });
     document.getElementById('avito-chats-list').addEventListener('click', (e) => { const b = e.target.closest('[data-open-chat]'); if (b) { state.activeChatId = Number(b.dataset.openChat); renderAvito(); } });
     document.getElementById('chat-to-list').addEventListener('click', () => { state.activeChatId = null; renderAvito(); });
@@ -1462,12 +1664,83 @@
       state.stats.bought += 1;
       state.bag.push({
         id: state.nextId++, cat: lot.cat, kind: lot.kind, name: lot.name, col: lot.col, paid: lot.price, market: lot.market,
-        fake: lot.fake, checked: true, lockedAcc: lot.lockedAcc, bolts: [], jb: false, repaired: false, fixed: false, listed: false,
+        fake: lot.fake, checked: true, lockedAcc: lot.lockedAcc,
+        batteryHealth: lot.batteryHealth ?? 100, brokenScreen: Boolean(lot.brokenScreen), brokenBack: Boolean(lot.brokenBack),
+        bolts: [], jb: false, repaired: false, fixed: false, listed: false,
       });
       state.grelka = state.grelka.filter((x) => x.id !== lotId);
       const verdict = lot.fake ? '⚠️ Выпала ПАЛЬ! Сливай на Авито дешевле.' : '🔥 Повезло! Выпал ОРИГИНАЛ за копейки!';
       document.getElementById('grelka-note').textContent = `${lot.name}: ${verdict}`;
       saveGame(); render();
+    });
+
+    /* BB Маркетплейс события */
+    document.getElementById('bb-model-select').addEventListener('change', (e) => {
+      state.bbModel = e.target.value;
+      renderBb();
+    });
+    document.getElementById('bb-parts-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bb-buy]');
+      if (!btn) return;
+      const [kind, partType, priceStr] = btn.dataset.bbBuy.split(':');
+      const price = Number(priceStr);
+      if (state.cash < price) return;
+      const model = PHONE_MODELS.find((m) => m.kind === kind);
+      const pt = PART_TYPES.find((p) => p.id === partType);
+      if (!model || !pt) return;
+      state.cash -= price;
+      state.bbOrders.push({
+        id: state.nextId++,
+        kind,
+        modelName: model.name,
+        partType,
+        partTitle: pt.title,
+        arriveAt: Date.now() + 60000
+      });
+      saveGame();
+      render();
+    });
+
+    /* Ремонт события */
+    document.getElementById('rep-phones-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-start-rep]');
+      if (!btn) return;
+      const [phoneId, partId, partType] = btn.dataset.startRep.split(':');
+      state.activeRepair = { phoneId: Number(phoneId), partId: Number(partId), partType, heat: 0, screws: 0, tabs: 0 };
+      renderRepair();
+    });
+    document.getElementById('rep-workbench').addEventListener('click', (e) => {
+      if (!state.activeRepair) return;
+      if (e.target.closest('#rep-cancel')) {
+        state.activeRepair = null;
+        return renderRepair();
+      }
+      if (e.target.closest('#rep-heat-btn')) {
+        state.activeRepair.heat = Math.min(100, (state.activeRepair.heat || 0) + 25);
+        return renderRepair();
+      }
+      if (e.target.closest('#rep-screw-btn')) {
+        state.activeRepair.screws = Math.min(2, (state.activeRepair.screws || 0) + 1);
+        return renderRepair();
+      }
+      if (e.target.closest('#rep-tab-btn')) {
+        state.activeRepair.tabs = Math.min(2, (state.activeRepair.tabs || 0) + 1);
+        return renderRepair();
+      }
+      if (e.target.closest('#rep-finish-btn')) {
+        const { phoneId, partId, partType } = state.activeRepair;
+        const phone = state.bag.find((x) => x.id === phoneId);
+        if (phone) {
+          if (partType === 'battery') phone.batteryHealth = 100;
+          if (partType === 'screen') phone.brokenScreen = false;
+          if (partType === 'back') phone.brokenBack = false;
+        }
+        state.parts = state.parts.filter((x) => x.id !== partId);
+        state.activeRepair = null;
+        document.getElementById('rep-note').textContent = 'Ремонт завершён! Состояние и рыночная цена телефона выросли.';
+        saveGame();
+        render();
+      }
     });
 
     document.getElementById('bag-list').addEventListener('click', (e) => { const fixId = e.target.closest('[data-fix]')?.dataset.fix, listId = e.target.closest('[data-list]')?.dataset.list, note = document.getElementById('bag-note'); if (fixId) { const it = state.bag.find((x) => x.id === Number(fixId)); if (it && state.cash >= 1500) { state.cash -= 1500; it.fixed = true; note.textContent = 'Подшаманил — ориентир +12%.'; saveGame(); render(); } } else if (listId) { const id = Number(listId); listBagItem(id, Number(document.getElementById(`ask-${id}`)?.value)); } });
@@ -1489,7 +1762,13 @@
 
     loadGame();
     if (state.nick && state.cityId) { fillAds(false); if (!state.grelka?.length) fillGrelka(); openScreen('home'); } else render();
-    setInterval(updateMskClock, 15000);
+    setInterval(() => {
+      updateMskClock();
+      if ((state.bbOrders || []).length) {
+        checkDeliveries();
+        if (state.screen === 'bb' || state.screen === 'repair' || state.screen === 'home') render();
+      }
+    }, 1000);
     setInterval(() => { if (state.cityId && state.ads.length < 50) { state.ads.unshift(makeAd()); saveGame(); if (state.screen === 'avito') renderAvito(); } }, 600000);
   </script>
 </body>
