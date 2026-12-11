@@ -96,10 +96,11 @@
       padding: 10px 12px;
       color: var(--text);
       background: var(--card2);
+      cursor: pointer;
     }
     button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.38; }
-        .g { background: var(--green); color: #04170a; }
+    button:disabled { opacity: 0.38; cursor: default; }
+    .g { background: var(--green); color: #04170a; }
     .b { background: var(--blue); color: #fff; }
     .r { background: rgba(255, 69, 58, 0.22); color: #ff9c96; }
     .a { background: rgba(255, 214, 10, 0.2); color: #ffe66d; }
@@ -132,7 +133,54 @@
     .tab { padding: 7px 11px; border-radius: 999px; font-size: 12px; }
     .tab.active { background: var(--text); color: #07080c; }
     .ad { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-align: left; padding: 0; }
-    .ad-pic { height: 112px; display: grid; place-items: center; background: radial-gradient(circle at 30% 20%, #2c344a, #12151f); }
+    .ad-pic {
+      position: relative;
+      height: 124px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 30% 20%, #283046, #10131c);
+      overflow: hidden;
+    }
+    .det-stage {
+      position: relative;
+      height: 176px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(circle at 30% 80%, #242b3d, #0d1018);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .flip-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: rgba(15, 18, 28, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .side-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
     .ad-body { padding: 9px; display: flex; flex-direction: column; gap: 3px; }
     .ad-price { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
     .ad-title { font-size: 12px; font-weight: 600; min-height: 30px; }
@@ -235,7 +283,7 @@
         </button>
       </div>
     </main>
-        <main id="scr-avito" class="screen hidden">
+    <main id="scr-avito" class="screen hidden">
       <div class="bar"><strong id="avito-city">Авито</strong><span class="muted" id="feed-count">0/50</span></div>
       <div class="tabs">
         <button class="tab active" data-avtab="feed">Лента</button>
@@ -245,8 +293,12 @@
       </div>
       <div id="avito-grid" class="grid2"></div>
       <div id="avito-detail" class="glass hidden">
-        <div class="bar" style="margin-bottom:6px;"><strong id="det-title">—</strong><button class="sm" id="det-back">Назад</button></div>
-        <div id="det-pic" class="ad-pic" style="border-radius:14px;margin-bottom:9px;"></div>
+        <div class="bar" style="margin-bottom:8px;"><strong id="det-title">—</strong><button class="sm" id="det-back">Назад</button></div>
+        <div class="det-stage">
+          <span class="side-badge" id="det-side-label">Задняя панель</span>
+          <div id="det-pic"></div>
+          <button class="flip-btn" id="det-flip" type="button">↻ Повернуть</button>
+        </div>
         <div class="ad-price" id="det-price">0 ₽</div>
         <div class="muted" id="det-market" style="margin:3px 0 8px;">—</div>
         <div id="det-desc" style="font-size:13px;line-height:1.35;margin-bottom:8px;"></div>
@@ -285,66 +337,68 @@
     <div id="home-wrap" class="home-wrap hidden"><button id="home-btn" class="home-circle" aria-label="В меню"></button></div>
   </div>
   <script>
-        const SAVE_KEY = 'perekup_os_x_v2';
+    const SAVE_KEY = 'perekup_os_x_v2';
     const YAB_KEY = 'perekup_yablochkin_used';
-    const BOLT_ORDER = new Array(2, 4, 1, 3);
-    const CITIES = new Array(
+    const BOLT_ORDER = [2, 4, 1, 3];
+    const CITIES = [
       { id: 'spb', name: 'Санкт-Петербург', km: 0, mult: 1.0 },
       { id: 'msk', name: 'Москва', km: 650, mult: 1.08 },
       { id: 'nn', name: 'Нижний Новгород', km: 1050, mult: 0.96 },
       { id: 'kzn', name: 'Казань', km: 1450, mult: 0.94 },
       { id: 'ekb', name: 'Екатеринбург', km: 2250, mult: 0.92 },
       { id: 'nsk', name: 'Новосибирск', km: 3900, mult: 0.89 }
-    );
-    const CATALOG = new Array(
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 16, 128 ГБ', market: 79000, col: '#94a3b8', desc: 'Двойная вертикальная камера, корпус ровный.', cons: 'Мелкая риска у порта, коробка потёрта.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 16 Pro, 256 ГБ', market: 112000, col: '#d4c5b2', desc: 'Титан живой, eSIM ок, не тонул.', cons: 'Царапка на рамке, кабель не родной.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 4s, 32 ГБ · статус', market: 14000, col: '#cbd5e1', desc: 'Стекло с двух сторон, 30-pin.', cons: 'Слабая АКБ, старый iOS.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 5s Gold, 64 ГБ', market: 16500, col: '#fbbf24', desc: 'Тот самый корпус, Touch ID ок.', cons: 'Сколы на фаске.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone X Silver, 256 ГБ', market: 24000, col: '#e2e8f0', desc: 'Стальная рамка, OLED без пятен.', cons: 'Греется на зарядке.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 11 Pro Midnight, 256', market: 33000, col: '#4ade80', desc: 'Матовое стекло, 3 камеры.', cons: 'АКБ 79%, мелкие риски.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 13 mini, 128 ГБ', market: 42000, col: '#38bdf8', desc: 'Компакт, удобно лежит в руке.', cons: 'Потёрта грань у камеры.' },
-      { cat: 'phone', kind: 'phone', name: 'Nothing Phone (3a), 128 ГБ', market: 27000, col: '#38bdf8', desc: 'Глифы светятся ровно, носился в чехле.', cons: 'Нет блока, потёртость у разъёма.' },
-      { cat: 'phone', kind: 'phone', name: 'Tecno Spark 20, 256 ГБ', market: 11500, col: '#a78bfa', desc: 'Брал как второй аппарат, связь держит.', cons: 'АКБ 84%, царапина на плёнке.' },
-      { cat: 'phone', kind: 'phone', name: 'Infinix Hot 40 Pro, 256 ГБ', market: 12000, col: '#c084fc', desc: 'Экран без выгораний, комплект почти весь.', cons: 'Мятый угол коробки, чек выцвел.' },
-      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga Runner Graffiti', market: 48000, col: '#ff6b6b', desc: 'Пара с рук, пыльник есть.', cons: 'Стёрта пятка, граффити поблёкло.' },
-      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga 3XL Extreme', market: 64000, col: '#f87171', desc: 'Широкая подошва, запасные шнурки.', cons: 'Пыль в сетке.' },
-      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga Defender Bouncer', market: 58000, col: '#fb7185', desc: 'Протектор живой, без трещин.', cons: 'Тяжёлые, мятый бокс.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Balenciaga Political Hoodie', market: 46000, col: '#60a5fa', desc: 'Вышивка ровная, плотный флис.', cons: 'Выцвел капюшон.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Vetements TFD Hoodie', market: 56000, col: '#a855f7', desc: 'Тяжёлый хлопок, садится оверсайзом.', cons: 'Катышки на манжетах.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Vetements Sexual Fantasies', market: 72000, col: '#c084fc', desc: 'Тяжёлый оверсайз, принт целый.', cons: 'Потёрты манжеты.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Vetements Metal Logo Hoodie', market: 61000, col: '#a855f7', desc: 'Плотный хлопок, бирки на месте.', cons: 'Катышки внутри.' },
-      { cat: 'clothes', kind: 'tee', name: 'Vetements Titanic Split Tee', market: 38000, col: '#818cf8', desc: 'Двойной крой, швы ровные.', cons: 'Мягкий ворот.' },
-      { cat: 'clothes', kind: 'shoe', name: 'Rick Owens Geobasket', market: 68000, col: '#e2e8f0', desc: 'Кожа плотная, молнии ходят.', cons: 'Стёрт угол пятки.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Chrome Hearts Horseshoe Zip', market: 95000, col: '#cbd5e1', desc: 'Серебряный кинжал на бегунке.', cons: 'Трещинки на принте.' },
-      { cat: 'clothes', kind: 'tee', name: 'Undercover AW05 Arts Tee', market: 41000, col: '#34d399', desc: 'Японский архив, мягкий трикотаж.', cons: 'Выцвел ярлык.' },
-      { cat: 'clothes', kind: 'belt', name: 'BB Simon Crystal Belt', market: 29000, col: '#ffd60a', desc: 'Стразы блестят, кожа целая.', cons: 'Нет пары камней у пряжки.' },
-      { cat: 'clothes', kind: 'belt', name: '1017 ALYX 9SM Belt', market: 21000, col: '#ffd60a', desc: 'Кобра защёлкивается чётко.', cons: 'Сбита краска на пряжке.' },
-      { cat: 'clothes', kind: 'tee', name: 'Number (N)ine Archive Tee', market: 34000, col: '#34d399', desc: 'Архивный крой, принт мягкий.', cons: 'Выцвел ворот, микродырка у шва.' },
-      { cat: 'clothes', kind: 'shoe', name: 'Maison Margiela Replica', market: 39000, col: '#60a5fa', desc: 'Замша живая, шнурки родные.', cons: 'Залом на мыске.' }
-    );
-    const GRAILS = new Array(
-      { kind: 'hoodie', name: 'АРХИВ · Raf Simons AW01 Riot Bomber', market: 890000, col: '#ffd60a', desc: 'Редкий архив 2001 года, нашивки на месте.', cons: 'Выцвела подкладка, без родного чехла.' },
-      { kind: 'shoe', name: 'АРХИВ · Rick Owens Dunk OG 2008', market: 540000, col: '#ff453a', desc: 'Ранний выпуск до смены подошвы, кожа мягкая.', cons: 'Подтёрта пятка, менялись шнурки.' },
-      { kind: 'tee', name: 'АРХИВ · Number (N)ine AW03 Touch Me', market: 320000, col: '#34d399', desc: 'Редкий тираж, правильный вес хлопка.', cons: 'Микротрещины принта, потёртый ярлык.' }
-    );
-    const BUYER_NICKS = new Array('скуп_рядом', 'заберу_сегодня', 'перекуп_центр', 'ищу_себе', 'торг_быстрый');
-    const TASKS = new Array(
+    ];
+    const CATALOG = [
+      { cat: 'phone', kind: 'ip16', name: 'iPhone 16, 128 ГБ', market: 79000, col: '#94a3b8', desc: 'Двойная вертикальная камера, корпус ровный.', cons: 'Мелкая риска у порта, коробка потёрта.' },
+      { cat: 'phone', kind: 'ip16pro', name: 'iPhone 16 Pro, 256 ГБ', market: 112000, col: '#d4c5b2', desc: 'Титан живой, eSIM ок, не тонул.', cons: 'Царапка на рамке, кабель не родной.' },
+      { cat: 'phone', kind: 'ip4s', name: 'iPhone 4s, 32 ГБ · статус', market: 14000, col: '#e2e8f0', desc: 'Стекло с двух сторон, 30-pin.', cons: 'Слабая АКБ, старый iOS.' },
+      { cat: 'phone', kind: 'ip5s', name: 'iPhone 5s Gold, 64 ГБ', market: 16500, col: '#fbbf24', desc: 'Тот самый корпус, Touch ID ок.', cons: 'Сколы на фаске.' },
+      { cat: 'phone', kind: 'ipx', name: 'iPhone X Silver, 256 ГБ', market: 24000, col: '#e2e8f0', desc: 'Стальная рамка, OLED без пятен.', cons: 'Греется на зарядке.' },
+      { cat: 'phone', kind: 'ip11pro', name: 'iPhone 11 Pro Midnight, 256', market: 33000, col: '#2f4538', desc: 'Матовое стекло, 3 камеры.', cons: 'АКБ 79%, мелкие риски.' },
+      { cat: 'phone', kind: 'ip13mini', name: 'iPhone 13 mini, 128 ГБ', market: 42000, col: '#38bdf8', desc: 'Компакт, удобно лежит в руке.', cons: 'Потёрта грань у камеры.' },
+      { cat: 'phone', kind: 'nothing3a', name: 'Nothing Phone (3a), 128 ГБ', market: 27000, col: '#e2e8f0', desc: 'Глифы светятся ровно, носился в чехле.', cons: 'Нет блока, потёртость у разъёма.' },
+      { cat: 'phone', kind: 'tecno20', name: 'Tecno Spark 20, 256 ГБ', market: 11500, col: '#a78bfa', desc: 'Брал как второй аппарат, связь держит.', cons: 'АКБ 84%, царапина на плёнке.' },
+      { cat: 'phone', kind: 'infinix40', name: 'Infinix Hot 40 Pro, 256 ГБ', market: 12000, col: '#f59e0b', desc: 'Экран без выгораний, комплект почти весь.', cons: 'Мятый угол коробки, чек выцвел.' },
+      { cat: 'clothes', kind: 'bal_runner', name: 'Balenciaga Runner Graffiti', market: 48000, col: '#ef4444', desc: 'Пара с рук, пыльник есть.', cons: 'Стёрта пятка, граффити поблёкло.' },
+      { cat: 'clothes', kind: 'bal_3xl', name: 'Balenciaga 3XL Extreme', market: 64000, col: '#e2e8f0', desc: 'Широкая подошва, запасные шнурки.', cons: 'Пыль в сетке.' },
+      { cat: 'clothes', kind: 'bal_defender', name: 'Balenciaga Defender Bouncer', market: 58000, col: '#64748b', desc: 'Протектор живой, без трещин.', cons: 'Тяжёлые, мятый бокс.' },
+      { cat: 'clothes', kind: 'bal_pol_hoodie', name: 'Balenciaga Political Hoodie', market: 46000, col: '#1d4ed8', desc: 'Вышивка ровная, плотный флис.', cons: 'Выцвел капюшон.' },
+      { cat: 'clothes', kind: 'vet_tfd', name: 'Vetements TFD Hoodie', market: 56000, col: '#9333ea', desc: 'Тяжёлый хлопок, садится оверсайзом.', cons: 'Катышки на манжетах.' },
+      { cat: 'clothes', kind: 'vet_sf', name: 'Vetements Sexual Fantasies', market: 72000, col: '#7e22ce', desc: 'Тяжёлый оверсайз, принт целый.', cons: 'Потёрты манжеты.' },
+      { cat: 'clothes', kind: 'vet_metal', name: 'Vetements Metal Logo Hoodie', market: 61000, col: '#475569', desc: 'Плотный хлопок, бирки на месте.', cons: 'Катышки внутри.' },
+      { cat: 'clothes', kind: 'vet_titanic', name: 'Vetements Titanic Split Tee', market: 38000, col: '#38bdf8', desc: 'Двойной крой, швы ровные.', cons: 'Мягкий ворот.' },
+      { cat: 'clothes', kind: 'rick_geo', name: 'Rick Owens Geobasket', market: 68000, col: '#f8fafc', desc: 'Кожа плотная, молнии ходят.', cons: 'Стёрт угол пятки.' },
+      { cat: 'clothes', kind: 'ch_zip', name: 'Chrome Hearts Horseshoe Zip', market: 95000, col: '#cbd5e1', desc: 'Серебряный кинжал на бегунке.', cons: 'Трещинки на принте.' },
+      { cat: 'clothes', kind: 'uc_arts', name: 'Undercover AW05 Arts Tee', market: 41000, col: '#34d399', desc: 'Японский архив, мягкий трикотаж.', cons: 'Выцвел ярлык.' },
+      { cat: 'clothes', kind: 'bb_belt', name: 'BB Simon Crystal Belt', market: 29000, col: '#ffd60a', desc: 'Стразы блестят, кожа целая.', cons: 'Нет пары камней у пряжки.' },
+      { cat: 'clothes', kind: 'alyx_belt', name: '1017 ALYX 9SM Belt', market: 21000, col: '#94a3b8', desc: 'Кобра защёлкивается чётко.', cons: 'Сбита краска на пряжке.' },
+      { cat: 'clothes', kind: 'nn_tee', name: 'Number (N)ine Archive Tee', market: 34000, col: '#a8a29e', desc: 'Архивный крой, принт мягкий.', cons: 'Выцвел ворот, микродырка у шва.' },
+      { cat: 'clothes', kind: 'mm_replica', name: 'Maison Margiela Replica', market: 39000, col: '#e2e8f0', desc: 'Замша живая, шнурки родные.', cons: 'Залом на мыске.' }
+    ];
+    const GRAILS = [
+      { kind: 'raf_riot', name: 'АРХИВ · Raf Simons AW01 Riot Bomber', market: 890000, col: '#4d7c0f', desc: 'Редкий архив 2001 года, нашивки на месте.', cons: 'Выцвела подкладка, без родного чехла.' },
+      { kind: 'rick_dunk', name: 'АРХИВ · Rick Owens Dunk OG 2008', market: 540000, col: '#f8fafc', desc: 'Ранний выпуск до смены подошвы, кожа мягкая.', cons: 'Подтёрта пятка, менялись шнурки.' },
+      { kind: 'nn_touch', name: 'АРХИВ · Number (N)ine AW03 Touch Me', market: 320000, col: '#f43f5e', desc: 'Редкий тираж, правильный вес хлопка.', cons: 'Микротрещины принта, потёртый ярлык.' }
+    ];
+    const BUYER_NICKS = ['скуп_рядом', 'заберу_сегодня', 'перекуп_центр', 'ищу_себе', 'торг_быстрый'];
+    const TASKS = [
       { id: 'buy1', title: 'Выкупить первую вещь', need: 1, key: 'bought', reward: 3000 },
       { id: 'list1', title: 'Выставить вещь на Авито', need: 1, key: 'listed', reward: 2500 },
       { id: 'sell1', title: 'Закрыть продажу в чате', need: 1, key: 'sold', reward: 5000 },
       { id: 'trip1', title: 'Съездить в другой город (РДЖ)', need: 1, key: 'trips', reward: 4000 }
-    );
+    ];
     const state = {
       nick: '', cityId: '', cash: 45000, screen: 'setup', avTab: 'feed', cat: 'all',
-      ads: new Array(), detailId: null, chats: new Array(), activeChatId: null, bag: new Array(),
+      ads: [], detailId: null, detailSide: 'back', chats: [], activeChatId: null, bag: [],
       nextId: 1, loan: null, stats: { bought: 0, listed: 0, sold: 0, trips: 0 }, claimed: {},
     };
-        const fmt = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
+
+    const fmt = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
     const getCity = (id = state.cityId) => CITIES.find((c) => c.id === id) || CITIES.at(0);
     const ticketCost = (a, b) => (a === b ? 0 : Math.round(900 + Math.abs(getCity(a).km - getCity(b).km) * 2.4));
     const saveGame = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} };
     const loadGame = () => { try { const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (p && typeof p === 'object') Object.assign(state, p); } catch (_) {} };
+
     function updateMskClock() {
       const el = document.getElementById('st-msk');
       if (!el) return;
@@ -355,14 +409,397 @@
         el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       }
     }
-    function itemIcon(kind, col) {
-      if (kind === 'iphone16') return `<svg width="96" height="94" viewBox="0 0 96 94" fill="none"><rect x="6" y="7" width="38" height="80" rx="9" fill="#181b24" stroke="${col}" stroke-width="2.2"/><rect x="11" y="12" width="12" height="25" rx="6" fill="#090b10" stroke="${col}" stroke-width="1.4"/><circle cx="17" cy="19" r="4.2" fill="#111827" stroke="#64748b" stroke-width="1.3"/><circle cx="17" cy="19" r="1.7" fill="#38bdf8"/><circle cx="17" cy="30" r="4.2" fill="#111827" stroke="#64748b" stroke-width="1.3"/><circle cx="17" cy="30" r="1.7" fill="#38bdf8"/><circle cx="28" cy="21" r="2" fill="#fef3c7"/><path d="M25.5 47C23.7 47 22.8 48.2 21.8 48.2C20.8 48.2 19.7 47 18.4 47C16.5 47 15 48.7 15 51.3C15 54.4 17.3 58 19 58C19.9 58 20.6 57.4 21.7 57.4C22.8 57.4 23.4 58 24.4 58C26.1 58 28.2 54.6 28.2 52.8C26.6 52.1 26.3 49.9 27.9 49C27.2 47.7 26.3 47 25.5 47Z" fill="#e2e8f0"/><path d="M22.2 46.2C22.2 44.8 23.3 43.6 24.6 43.5C24.7 44.9 23.6 46.1 22.2 46.2Z" fill="#e2e8f0"/><rect x="52" y="7" width="38" height="80" rx="9" fill="#0b1020" stroke="${col}" stroke-width="2.2"/><rect x="64" y="12" width="14" height="4" rx="2" fill="#020305"/><text x="71" y="45" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">9:41</text><line x1="57" y1="62" x2="84" y2="57" stroke="rgba(255,255,255,0.28)" stroke-width="1"/></svg>`;
-      if (kind === 'phone') return `<svg width="60" height="80" viewBox="0 0 64 84" fill="none"><rect x="12" y="4" width="40" height="76" rx="9" fill="#0f172a" stroke="${col}" stroke-width="2.5"/><rect x="25" y="9" width="14" height="3.5" rx="2" fill="${col}"/><circle cx="24" cy="24" r="4" fill="${col}"/><circle cx="35" cy="24" r="4" fill="${col}"/><text x="32" y="54" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">9:41</text></svg>`;
-      if (kind === 'shoe') return `<svg width="84" height="58" viewBox="0 0 86 60" fill="none"><path d="M12 38L24 18L37 26C45 30 56 29 68 33C74 35 76 41 74 45H12V38Z" fill="#111827" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 45H76V50C76 52 74 53 72 53H14C11 53 10 51 10 49V45Z" fill="${col}"/></svg>`;
-      if (kind === 'hoodie') return `<svg width="74" height="70" viewBox="0 0 78 74" fill="none"><path d="M27 12C27 7 51 7 51 12L66 24L60 36L53 31V64H25V31L18 36L12 24L27 12Z" fill="#111827" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><rect x="30" y="44" width="18" height="10" rx="3" stroke="${col}" stroke-width="2"/></svg>`;
-      if (kind === 'belt') return `<svg width="82" height="56" viewBox="0 0 84 58" fill="none"><rect x="8" y="22" width="68" height="14" rx="7" fill="#111827" stroke="${col}" stroke-width="2.5"/><rect x="31" y="17" width="22" height="24" rx="4" fill="${col}"/><rect x="38" y="23" width="8" height="12" rx="2" fill="#111827"/></svg>`;
-      return `<svg width="74" height="68" viewBox="0 0 78 72" fill="none"><path d="M26 14L39 20L52 14L67 24L59 36L52 31V62H26V31L19 36L11 24L26 14Z" fill="#111827" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+
+    function resolveKind(kind, name = '') {
+      if (kind && kind !== 'iphone16' && kind !== 'phone' && kind !== 'shoe' && kind !== 'hoodie' && kind !== 'tee' && kind !== 'belt') return kind;
+      const n = name.toLowerCase();
+      if (n.includes('16 pro')) return 'ip16pro';
+      if (n.includes('16')) return 'ip16';
+      if (n.includes('4s')) return 'ip4s';
+      if (n.includes('5s')) return 'ip5s';
+      if (n.includes('iphone x')) return 'ipx';
+      if (n.includes('11 pro')) return 'ip11pro';
+      if (n.includes('13 mini')) return 'ip13mini';
+      if (n.includes('nothing')) return 'nothing3a';
+      if (n.includes('tecno')) return 'tecno20';
+      if (n.includes('infinix')) return 'infinix40';
+      if (n.includes('runner')) return 'bal_runner';
+      if (n.includes('3xl')) return 'bal_3xl';
+      if (n.includes('defender')) return 'bal_defender';
+      if (n.includes('political')) return 'bal_pol_hoodie';
+      if (n.includes('tfd')) return 'vet_tfd';
+      if (n.includes('sexual')) return 'vet_sf';
+      if (n.includes('metal logo')) return 'vet_metal';
+      if (n.includes('titanic')) return 'vet_titanic';
+      if (n.includes('geobasket')) return 'rick_geo';
+      if (n.includes('dunk')) return 'rick_dunk';
+      if (n.includes('chrome hearts')) return 'ch_zip';
+      if (n.includes('undercover')) return 'uc_arts';
+      if (n.includes('bb simon')) return 'bb_belt';
+      if (n.includes('alyx')) return 'alyx_belt';
+      if (n.includes('touch me')) return 'nn_touch';
+      if (n.includes('number')) return 'nn_tee';
+      if (n.includes('margiela')) return 'mm_replica';
+      if (n.includes('raf simons')) return 'raf_riot';
+      return kind || 'ip16';
     }
+
+    const APPLE_LOGO = `<g transform="translate(50,55) scale(0.58)"><path d="M4.2 -12C1.7 -12 0.4 -10.3 -1 -10.3C-2.4 -10.3 -4 -12 -5.8 -12C-8.5 -12 -10.6 -9.6 -10.6 -5.9C-10.6 -1.5 -7.4 3.6 -5 3.6C-3.7 3.6 -2.7 2.8 -1.2 2.8C0.4 2.8 1.2 3.6 2.6 3.6C5 3.6 8 -1.2 8 -3.8C5.7 -4.8 5.3 -7.9 7.6 -9.2C6.6 -11 5.3 -12 4.2 -12Z" fill="rgba(255,255,255,0.68)"/><path d="M-0.4 -13.1C-0.4 -15.1 1.1 -16.8 3 -16.9C3.1 -14.9 1.6 -13.2 -0.4 -13.1Z" fill="rgba(255,255,255,0.68)"/></g>`;
+
+    const LENS = (cx, cy, r = 4.6) => `
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#090d16" stroke="#94a3b8" stroke-width="1.2"/>
+      <circle cx="${cx}" cy="${cy}" r="${r * 0.56}" fill="#0f172a" stroke="#38bdf8" stroke-width="0.6"/>
+      <circle cx="${cx - r * 0.25}" cy="${cy - r * 0.25}" r="${r * 0.2}" fill="#7dd3fc" opacity="0.85"/>
+    `;
+
+    function renderPhoneSvg(k, col, side = 'back') {
+      const isFront = side === 'front';
+      // 1. iPhone 4s (классика: 3.5" экран, широкие рамки, кнопка Home, сзади 1 линза в углу + вспышка + стеклянная крышка)
+      if (k === 'ip4s') {
+        if (isFront) {
+          return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+            <rect x="24" y="8" width="52" height="120" rx="10" fill="#11131a" stroke="#cbd5e1" stroke-width="3"/>
+            <rect x="27" y="11" width="46" height="114" rx="8" fill="#090b10"/>
+            <rect x="43" y="16" width="14" height="2.4" rx="1.2" fill="#334155"/>
+            <circle cx="38" cy="17.2" r="1.5" fill="#1e293b"/>
+            <rect x="29" y="25" width="42" height="78" rx="1.5" fill="url(#ip4g)"/>
+            <defs><linearGradient id="ip4g" x1="29" y1="25" x2="71" y2="103" gradientUnits="userSpaceOnUse"><stop stop-color="#1d4ed8"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+            <text x="50" y="52" text-anchor="middle" fill="#fff" font-size="13" font-weight="300">9:41</text>
+            <text x="50" y="61" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="5">iOS 6 · 3G</text>
+            <rect x="33" y="92" width="34" height="7" rx="3.5" fill="rgba(255,255,255,0.16)"/>
+            <text x="50" y="97" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="4.2">разблокируйте</text>
+            <circle cx="50" cy="114" r="6.2" fill="#07080c" stroke="#334155" stroke-width="1.2"/>
+            <rect x="47.8" y="111.8" width="4.4" height="4.4" rx="1.1" stroke="#64748b" stroke-width="0.9"/>
+          </svg>`;
+        }
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="24" y="8" width="52" height="120" rx="10" fill="#141821" stroke="#cbd5e1" stroke-width="3"/>
+          <rect x="27" y="11" width="46" height="114" rx="8" fill="#1b202c"/>
+          <path d="M27 19L73 65V117C73 121.4 69.4 125 65 125H27V19Z" fill="rgba(255,255,255,0.04)"/>
+          ${LENS(35, 19, 4.2)}
+          <circle cx="43.5" cy="19" r="2" fill="#fef3c7" stroke="#64748b" stroke-width="0.7"/>
+          ${APPLE_LOGO}
+          <text x="50" y="109" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="6.5" font-weight="700" letter-spacing="0.5">iPhone</text>
+          <text x="50" y="116" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="3.6">Designed by Apple in California</text>
+        </svg>`;
+      }
+
+      // 2. iPhone 5s Gold (вытянутый корпус, Touch ID с золотым кольцом, сзади 2 стеклянные вставки + двойная овальная вспышка)
+      if (k === 'ip5s') {
+        if (isFront) {
+          return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+            <rect x="26" y="6" width="48" height="124" rx="9" fill="#f8fafc" stroke="#f59e0b" stroke-width="2.6"/>
+            <rect x="44" y="13" width="12" height="2" rx="1" fill="#94a3b8"/>
+            <circle cx="50" cy="9.8" r="1.3" fill="#334155"/>
+            <rect x="30" y="21" width="40" height="88" rx="1.5" fill="url(#ip5g)"/>
+            <defs><linearGradient id="ip5g" x1="30" y1="21" x2="70" y2="109" gradientUnits="userSpaceOnUse"><stop stop-color="#0284c7"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient></defs>
+            <text x="50" y="47" text-anchor="middle" fill="#fff" font-size="13" font-weight="200">9:41</text>
+            <text x="50" y="102" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="4.8">&gt; разблокируйте</text>
+            <circle cx="50" cy="119" r="5.8" fill="#f1f5f9" stroke="#d97706" stroke-width="1.6"/>
+          </svg>`;
+        }
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="26" y="6" width="48" height="124" rx="9" fill="#e7cfa0" stroke="#d97706" stroke-width="2.6"/>
+          <path d="M27.5 14C27.5 10.4 30.4 7.5 34 7.5H66C69.6 7.5 72.5 10.4 72.5 14V23H27.5V14Z" fill="#f8fafc"/>
+          <path d="M27.5 113H72.5V122C72.5 125.6 69.6 128.5 66 128.5H34C30.4 128.5 27.5 125.6 27.5 122V113Z" fill="#f8fafc"/>
+          ${LENS(35, 15.5, 3.8)}
+          <circle cx="42" cy="15.5" r="1" fill="#475569"/>
+          <rect x="45.5" y="12.5" width="3.4" height="6" rx="1.7" fill="#fef08a" stroke="#94a3b8" stroke-width="0.6"/>
+          ${APPLE_LOGO}
+          <text x="50" y="105" text-anchor="middle" fill="#78350f" font-size="6.5" font-weight="700">iPhone</text>
+        </svg>`;
+      }
+
+      // 3. iPhone X Silver (чёлка, стальная рамка, вертикальный светофор 2 камер)
+      if (k === 'ipx') {
+        if (isFront) {
+          return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+            <rect x="23" y="6" width="54" height="124" rx="12" fill="#090d16" stroke="#e2e8f0" stroke-width="2.8"/>
+            <rect x="26.5" y="9.5" width="47" height="117" rx="9.5" fill="url(#ipxg)"/>
+            <defs><linearGradient id="ipxg" x1="26" y1="9" x2="74" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#ec4899"/><stop offset="0.5" stop-color="#6366f1"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+            <path d="M37 9.5H63V13.5C63 15.2 61.6 16.5 60 16.5H40C38.4 16.5 37 15.2 37 13.5V9.5Z" fill="#05070b"/>
+            <text x="50" y="42" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">9:41</text>
+            <rect x="41" y="121" width="18" height="2" rx="1" fill="rgba(255,255,255,0.75)"/>
+          </svg>`;
+        }
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="23" y="6" width="54" height="124" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.8"/>
+          <rect x="29" y="13" width="11" height="26" rx="5.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.3"/>
+          ${LENS(34.5, 19.2, 3.8)}
+          <circle cx="34.5" cy="26" r="1.8" fill="#fef3c7"/>
+          ${LENS(34.5, 32.8, 3.8)}
+          <g transform="translate(50,62) scale(0.62)"><path d="M4.2 -12C1.7 -12 0.4 -10.3 -1 -10.3C-2.4 -10.3 -4 -12 -5.8 -12C-8.5 -12 -10.6 -9.6 -10.6 -5.9C-10.6 -1.5 -7.4 3.6 -5 3.6C-3.7 3.6 -2.7 2.8 -1.2 2.8C0.4 2.8 1.2 3.6 2.6 3.6C5 3.6 8 -1.2 8 -3.8C5.7 -4.8 5.3 -7.9 7.6 -9.2C6.6 -11 5.3 -12 4.2 -12Z" fill="#64748b"/><path d="M-0.4 -13.1C-0.4 -15.1 1.1 -16.8 3 -16.9C3.1 -14.9 1.6 -13.2 -0.4 -13.1Z" fill="#64748b"/></g>
+          <text x="50" y="114" text-anchor="middle" fill="#64748b" font-size="6.5" font-weight="700">iPhone</text>
+        </svg>`;
+      }
+
+      // 4. iPhone 11 Pro Midnight (чёлка, квадратный матовый блок с 3 камерами треугольником)
+      if (k === 'ip11pro') {
+        if (isFront) {
+          return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+            <rect x="22" y="6" width="56" height="124" rx="13" fill="#090d16" stroke="#3f5a4a" stroke-width="2.8"/>
+            <rect x="25.5" y="9.5" width="49" height="117" rx="10.5" fill="url(#ip11g)"/>
+            <defs><linearGradient id="ip11g" x1="25" y1="9" x2="75" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#10b981"/><stop offset="0.6" stop-color="#064e3b"/><stop offset="1" stop-color="#020617"/></linearGradient></defs>
+            <path d="M36 9.5H64V13.8C64 15.5 62.6 16.8 61 16.8H39C37.4 16.8 36 15.5 36 13.8V9.5Z" fill="#05070b"/>
+            <text x="50" y="42" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">9:41</text>
+            <rect x="41" y="121" width="18" height="2" rx="1" fill="rgba(255,255,255,0.75)"/>
+          </svg>`;
+        }
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="22" y="6" width="56" height="124" rx="13" fill="#28382f" stroke="#4ade80" stroke-width="2.4"/>
+          <rect x="27" y="11" width="24" height="24" rx="6.5" fill="#1e2b24" stroke="#4ade80" stroke-width="1.1"/>
+          ${LENS(33.5, 17.5, 4.1)}
+          ${LENS(33.5, 28.5, 4.1)}
+          ${LENS(44, 23, 4.1)}
+          <circle cx="44" cy="15.5" r="1.8" fill="#fef3c7"/>
+          <circle cx="44" cy="30" r="1.2" fill="#0f172a"/>
+          ${APPLE_LOGO}
+        </svg>`;
+      }
+
+      // 5. iPhone 13 mini (уменьшенная чёлка, диагональные линзы)
+      if (k === 'ip13mini') {
+        if (isFront) {
+          return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+            <rect x="25" y="11" width="50" height="114" rx="12" fill="#090d16" stroke="#38bdf8" stroke-width="2.6"/>
+            <rect x="28.2" y="14.2" width="43.6" height="107.6" rx="9.5" fill="url(#ip13g)"/>
+            <defs><linearGradient id="ip13g" x1="28" y1="14" x2="72" y2="122" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>
+            <path d="M40 14.2H60V17.8C60 19.2 58.9 20.3 57.5 20.3H42.5C41.1 20.3 40 19.2 40 17.8V14.2Z" fill="#05070b"/>
+            <text x="50" y="46" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">9:41</text>
+            <rect x="42" y="117" width="16" height="2" rx="1" fill="rgba(255,255,255,0.75)"/>
+          </svg>`;
+        }
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="25" y="11" width="50" height="114" rx="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.6"/>
+          <rect x="29.5" y="15.5" width="21" height="21" rx="6" fill="#075985" stroke="#7dd3fc" stroke-width="1"/>
+          ${LENS(35.2, 21.2, 3.9)}
+          ${LENS(44.8, 30.8, 3.9)}
+          <circle cx="45.2" cy="20.5" r="1.7" fill="#fef3c7"/>
+          ${APPLE_LOGO}
+        </svg>`;
+      }
+
+      // 6. iPhone 16 (Dynamic Island «островок» спереди, вертикальная капсула 2 камер сзади)
+      if (k === 'ip16') {
+        if (isFront) {
+          return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+            <rect x="22" y="6" width="56" height="124" rx="14" fill="#090d16" stroke="#94a3b8" stroke-width="2.6"/>
+            <rect x="25" y="9" width="50" height="118" rx="11.5" fill="url(#ip16g)"/>
+            <defs><linearGradient id="ip16g" x1="25" y1="9" x2="75" y2="127" gradientUnits="userSpaceOnUse"><stop stop-color="#3b82f6"/><stop offset="0.55" stop-color="#1d4ed8"/><stop offset="1" stop-color="#090d16"/></linearGradient></defs>
+            <rect x="41.5" y="13.5" width="17" height="4.8" rx="2.4" fill="#020305"/>
+            <circle cx="54.5" cy="15.9" r="1.2" fill="#1e293b"/>
+            <text x="50" y="43" text-anchor="middle" fill="#fff" font-size="14.5" font-weight="800">9:41</text>
+            <rect x="41" y="122" width="18" height="2" rx="1" fill="rgba(255,255,255,0.8)"/>
+          </svg>`;
+        }
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="22" y="6" width="56" height="124" rx="14" fill="#1e2533" stroke="#94a3b8" stroke-width="2.6"/>
+          <rect x="28" y="12" width="12.5" height="25" rx="6.2" fill="#111622" stroke="#64748b" stroke-width="1.2"/>
+          ${LENS(34.2, 18.5, 4.3)}
+          ${LENS(34.2, 30.5, 4.3)}
+          <circle cx="45.5" cy="21" r="2" fill="#fef3c7"/>
+          ${APPLE_LOGO}
+        </svg>`;
+      }
+
+      // 7. iPhone 16 Pro (Dynamic Island спереди, титановый блок с 3 большими линзами и LiDAR сзади)
+      if (k === 'ip16pro') {
+        if (isFront) {
+          return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+            <rect x="21" y="5" width="58" height="126" rx="14.5" fill="#07090f" stroke="#d4c5b2" stroke-width="2.8"/>
+            <rect x="23.8" y="7.8" width="52.4" height="120.4" rx="12" fill="url(#ip16pg)"/>
+            <defs><linearGradient id="ip16pg" x1="24" y1="8" x2="76" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#f59e0b"/><stop offset="0.45" stop-color="#78350f"/><stop offset="1" stop-color="#090a0f"/></linearGradient></defs>
+            <rect x="41.5" y="12.5" width="17" height="4.8" rx="2.4" fill="#020305"/>
+            <circle cx="54.5" cy="14.9" r="1.2" fill="#1e293b"/>
+            <text x="50" y="42" text-anchor="middle" fill="#fff" font-size="14.5" font-weight="800">9:41</text>
+            <rect x="41" y="123" width="18" height="2" rx="1" fill="rgba(255,255,255,0.8)"/>
+          </svg>`;
+        }
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="21" y="5" width="58" height="126" rx="14.5" fill="#3a352f" stroke="#d4c5b2" stroke-width="2.8"/>
+          <rect x="26" y="10" width="26.5" height="26.5" rx="7" fill="#2b2722" stroke="#d4c5b2" stroke-width="1.2"/>
+          ${LENS(33, 17, 4.6)}
+          ${LENS(33, 29.5, 4.6)}
+          ${LENS(45, 23.2, 4.6)}
+          <circle cx="45" cy="14.8" r="2" fill="#fef3c7"/>
+          <circle cx="45" cy="31.2" r="2.1" fill="#090b10" stroke="#64748b" stroke-width="0.7"/>
+          ${APPLE_LOGO}
+        </svg>`;
+      }
+
+      // 8. Nothing Phone (3a) (прозрачная спинка + белые LED-глифы вокруг блока камер и катушки)
+      if (k === 'nothing3a') {
+        if (isFront) {
+          return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+            <rect x="22" y="6" width="56" height="124" rx="12" fill="#090b10" stroke="#e2e8f0" stroke-width="2.4"/>
+            <rect x="25" y="9" width="50" height="118" rx="9.5" fill="#11131a"/>
+            <circle cx="50" cy="14.5" r="2" fill="#020305" stroke="#475569" stroke-width="0.7"/>
+            <circle cx="38" cy="40" r="1.4" fill="#fff"/><circle cx="43" cy="40" r="1.4" fill="#fff"/><circle cx="38" cy="45" r="1.4" fill="#fff"/><circle cx="43" cy="45" r="1.4" fill="#fff"/><circle cx="43" cy="50" r="1.4" fill="#fff"/>
+            <circle cx="57" cy="40" r="1.4" fill="#fff"/><circle cx="62" cy="40" r="1.4" fill="#fff"/><circle cx="57" cy="45" r="1.4" fill="#fff"/><circle cx="62" cy="50" r="1.4" fill="#fff"/>
+            <text x="50" y="64" text-anchor="middle" fill="#94a3b8" font-size="5" letter-spacing="1.5">NOTHING OS</text>
+          </svg>`;
+        }
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="22" y="6" width="56" height="124" rx="12" fill="#181b22" stroke="#f8fafc" stroke-width="2.4"/>
+          <rect x="27" y="13" width="46" height="14" rx="7" fill="#0f1117" stroke="#ffffff" stroke-width="1.6"/>
+          ${LENS(36, 20, 3.8)}
+          ${LENS(46, 20, 3.8)}
+          ${LENS(56, 20, 3.8)}
+          <circle cx="65" cy="20" r="1.6" fill="#fef3c7"/>
+          <path d="M36 56A14 14 0 1 1 64 56" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M64 62A14 14 0 1 1 36 62" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="50" cy="59" r="9" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <line x1="50" y1="84" x2="50" y2="112" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="50" cy="117" r="1.8" fill="#ef4444"/>
+        </svg>`;
+      }
+
+      // 9. Tecno Spark 20 / Infinix Hot 40 Pro (большой квадратный блок с 3 кольцами камер)
+      const isInf = k === 'infinix40';
+      const bodyCol = isInf ? '#292218' : '#231d33';
+      const rimCol = isInf ? '#f59e0b' : '#a78bfa';
+      if (isFront) {
+        return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+          <rect x="22" y="6" width="56" height="124" rx="11" fill="#090b10" stroke="${rimCol}" stroke-width="2.4"/>
+          <rect x="25" y="9" width="50" height="118" rx="8.5" fill="url(#andg)"/>
+          <defs><linearGradient id="andg" x1="25" y1="9" x2="75" y2="127" gradientUnits="userSpaceOnUse"><stop stop-color="${rimCol}"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs>
+          <rect x="42" y="13" width="16" height="4" rx="2" fill="#020305"/>
+          <text x="50" y="45" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">09:41</text>
+          <text x="50" y="55" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="5">${isInf ? 'XOS · 120Hz' : 'HiOS · Spark'}</text>
+        </svg>`;
+      }
+      return `<svg width="110" height="148" viewBox="0 0 100 136" fill="none">
+        <rect x="22" y="6" width="56" height="124" rx="11" fill="${bodyCol}" stroke="${rimCol}" stroke-width="2.4"/>
+        <rect x="26.5" y="10.5" width="27" height="28" rx="6" fill="#12141c" stroke="${rimCol}" stroke-width="1.2"/>
+        ${LENS(33.5, 17.5, 4.5)}
+        ${LENS(33.5, 30.5, 4.5)}
+        ${LENS(45.5, 24, 4.3)}
+        <circle cx="45.5" cy="15" r="2.2" fill="#fef3c7"/>
+        <text x="31" y="116" fill="${rimCol}" font-size="6.5" font-weight="800" letter-spacing="0.8">${isInf ? 'INFINIX' : 'TECNO'}</text>
+      </svg>`;
+    }
+
+    function itemIcon(kind, col, side = 'back', name = '') {
+      const k = resolveKind(kind, name);
+      if (k.startsWith('ip') || k === 'nothing3a' || k === 'tecno20' || k === 'infinix40') {
+        return renderPhoneSvg(k, col, side);
+      }
+
+      // Balenciaga Runner Graffiti (многослойные беговые кроссовки + граффити)
+      if (k === 'bal_runner') {
+        return `<svg width="132" height="92" viewBox="0 0 132 92" fill="none">
+          <path d="M16 58L34 30L50 38C64 43 82 40 104 47C114 50 118 58 115 65H16V58Z" fill="#1e2433" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M26 56L40 37L55 46L46 60H26V56Z" fill="#ef4444" opacity="0.85"/>
+          <path d="M58 45L74 44L84 58H55L58 45Z" fill="#94a3b8" opacity="0.55"/>
+          <path d="M12 65H118L122 72C122 75 118 77 113 77H16C12 77 10 74 11 70L12 65Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+          <path d="M24 71H42M54 71H74M86 71H108" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M36 69L44 74M72 68L66 75M95 69L101 74" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      // Balenciaga 3XL Extreme (широкая выступающая пятка и носок + шнурок на мыске)
+      if (k === 'bal_3xl') {
+        return `<svg width="132" height="92" viewBox="0 0 132 92" fill="none">
+          <path d="M22 57L38 30L54 38C66 42 82 41 100 48C108 51 111 57 109 63H22V57Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M38 45L54 41M42 50L58 46M46 55L62 51" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          <path d="M8 65L18 62H112L125 67C126 71 122 75 115 75H13C8 75 6 70 8 65Z" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+          <path d="M18 69H112" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+          <path d="M104 53C113 52 117 59 111 64" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      // Balenciaga Defender Bouncer (огромная полукруглая шина-протектор)
+      if (k === 'bal_defender') {
+        return `<svg width="132" height="92" viewBox="0 0 132 92" fill="none">
+          <path d="M22 54L38 28L55 36C68 41 84 40 102 47C109 50 112 55 110 60H22V54Z" fill="#181b24" stroke="#94a3b8" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M14 60C38 56 94 56 118 60C115 72 95 79 66 79C37 79 17 72 14 60Z" fill="#090b10" stroke="#64748b" stroke-width="2.2"/>
+          <path d="M22 69L26 75M36 72L39 78M51 74L53 80M66 74L66 80M81 74L79 80M96 72L93 78M110 69L106 75" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      // Rick Owens Geobasket (высокий язычок, молочный мысок, боковая молния)
+      if (k === 'rick_geo') {
+        return `<svg width="132" height="92" viewBox="0 0 132 92" fill="none">
+          <path d="M32 14L48 18L52 44C66 47 84 47 104 53C111 55 113 61 111 66H30V14H32Z" fill="#0f1117" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M84 51C96 51 108 54 111 66H84V51Z" fill="#f8fafc"/>
+          <line x1="36" y1="24" x2="36" y2="62" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="2 2"/>
+          <rect x="28" y="66" width="85" height="9" rx="2.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+        </svg>`;
+      }
+
+      // Rick Owens Dunk OG 2008 (архивный высокий кед с полосой-свушем)
+      if (k === 'rick_dunk') {
+        return `<svg width="132" height="92" viewBox="0 0 132 92" fill="none">
+          <path d="M30 16L46 20L50 43C66 46 86 46 105 53C112 55 114 61 112 66H28V16H30Z" fill="#f8fafc" stroke="#ff453a" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M38 48C54 54 74 52 92 46L87 53C70 59 50 60 36 53L38 48Z" fill="#0f172a"/>
+          <rect x="26" y="66" width="88" height="9" rx="2.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+        </svg>`;
+      }
+
+      // Maison Margiela Replica (кеды GAT с замшевым мыском и медовой подошвой)
+      if (k === 'mm_replica') {
+        return `<svg width="132" height="92" viewBox="0 0 132 92" fill="none">
+          <path d="M22 57L36 36L52 43C66 46 84 46 104 52C111 54 113 59 111 64H22V57Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M82 49L104 52C111 54 113 59 111 64H80L82 49Z" fill="#cbd5e1"/>
+          <rect x="20" y="64" width="93" height="8" rx="3" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+        </svg>`;
+      }
+
+      // Ремни (BB Simon Crystal Belt / 1017 ALYX 9SM Belt)
+      if (k === 'bb_belt' || k === 'alyx_belt') {
+        if (k === 'bb_belt') {
+          return `<svg width="132" height="86" viewBox="0 0 132 86" fill="none">
+            <rect x="12" y="34" width="108" height="18" rx="9" fill="#18181b" stroke="#ffd60a" stroke-width="2.2"/>
+            <circle cx="24" cy="43" r="2.2" fill="#fff"/><circle cx="34" cy="43" r="2.2" fill="#38bdf8"/><circle cx="44" cy="43" r="2.2" fill="#fff"/>
+            <circle cx="88" cy="43" r="2.2" fill="#fff"/><circle cx="98" cy="43" r="2.2" fill="#f43f5e"/><circle cx="108" cy="43" r="2.2" fill="#fff"/>
+            <ellipse cx="66" cy="43" rx="16" ry="13" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+            <ellipse cx="66" cy="43" rx="9" ry="6.5" fill="#18181b"/>
+          </svg>`;
+        }
+        return `<svg width="132" height="86" viewBox="0 0 132 86" fill="none">
+          <rect x="12" y="35" width="108" height="16" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+          <rect x="46" y="29" width="40" height="28" rx="5" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.8"/>
+          <line x1="66" y1="29" x2="66" y2="57" stroke="#0f172a" stroke-width="2.5"/>
+          <circle cx="55" cy="43" r="3" fill="#0f172a"/><circle cx="77" cy="43" r="3" fill="#0f172a"/>
+        </svg>`;
+      }
+
+      // Футболки (Vetements Titanic Split / Undercover AW05 / Number (N)ine)
+      if (k === 'vet_titanic' || k === 'uc_arts' || k === 'nn_tee' || k === 'nn_touch') {
+        if (k === 'vet_titanic') {
+          return `<svg width="120" height="96" viewBox="0 0 120 96" fill="none">
+            <path d="M40 16L60 23L60 84H34V42L24 49L14 34L40 16Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M60 23L80 16L106 34L96 49L86 42V84H60V23Z" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="60" cy="49" r="10" fill="#0284c7" stroke="#fff" stroke-width="1.4"/>
+            <path d="M53 51L67 47" stroke="#fff" stroke-width="2"/>
+          </svg>`;
+        }
+        const tFill = k === 'uc_arts' ? '#14532d' : k === 'nn_touch' ? '#4c0519' : '#292524';
+        return `<svg width="120" height="96" viewBox="0 0 120 96" fill="none">
+          <path d="M40 16L60 23L80 16L106 34L96 49L86 42V84H34V42L24 49L14 34L40 16Z" fill="${tFill}" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="46" y="36" width="28" height="24" rx="3" fill="rgba(255,255,255,0.12)" stroke="${col}" stroke-width="1.2"/>
+          <text x="60" y="51" text-anchor="middle" fill="#fff" font-size="8" font-weight="800">${k === 'uc_arts' ? 'AW05' : k === 'nn_touch' ? '9 · 03' : '(N)INE'}</text>
+        </svg>`;
+      }
+
+      // Худи и бомберы (Balenciaga Political / Vetements TFD, SF, Metal / Chrome Hearts Zip / Raf Simons Riot)
+      const hFill = k === 'bal_pol_hoodie' ? '#1e3a8a' : k === 'raf_riot' ? '#365314' : k === 'ch_zip' ? '#18181b' : '#1e1b2e';
+      const emblem = k === 'bal_pol_hoodie'
+        ? `<path d="M48 42H72" stroke="#ef4444" stroke-width="2.5"/><path d="M48 46H72" stroke="#fff" stroke-width="2.5"/><text x="60" y="54" text-anchor="middle" fill="#fff" font-size="5.5" font-weight="800">BALENCIAGA</text>`
+        : k === 'ch_zip'
+        ? `<line x1="60" y1="24" x2="60" y2="84" stroke="#e2e8f0" stroke-width="2"/><path d="M60 36V48M56 40H64" stroke="#e2e8f0" stroke-width="2.2"/>`
+        : k === 'raf_riot'
+        ? `<rect x="44" y="34" width="13" height="14" fill="#ef4444"/><rect x="62" y="36" width="14" height="11" fill="#facc15"/><rect x="46" y="52" width="28" height="10" fill="#e2e8f0"/>`
+        : `<text x="60" y="47" text-anchor="middle" fill="${col}" font-size="7.5" font-weight="900">${k === 'vet_tfd' ? 'TFD' : k === 'vet_sf' ? 'VETEMENTS' : 'METAL'}</text>`;
+
+      return `<svg width="120" height="96" viewBox="0 0 120 96" fill="none">
+        <path d="M42 15C42 8 78 8 78 15L104 33L94 50L84 42V84H36V42L26 50L16 33L42 15Z" fill="${hFill}" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M46 15C46 23 74 23 74 15" stroke="${col}" stroke-width="1.6"/>
+        <rect x="44" y="58" width="32" height="14" rx="4" stroke="${col}" stroke-width="1.5" fill="rgba(0,0,0,0.2)"/>
+        ${emblem}
+      </svg>`;
+    }
+
     function addIncome(amount) {
       let net = Math.round(amount);
       if (state.loan && Date.now() > state.loan.dueAt && state.loan.left > 0) {
@@ -372,21 +809,27 @@
       }
       state.cash += net; return net;
     }
+
     function checkLoanPenalty() {
       if (!state.loan || state.loan.penalized || Date.now() <= state.loan.dueAt) return;
       state.loan.penalized = true; state.cash -= state.loan.left;
     }
+
     function makeAd(city = getCity()) {
       const tpl = CATALOG.at(Math.floor(Math.random() * CATALOG.length));
       let ask = Math.round((tpl.market * city.mult * (0.64 + Math.random() * 0.32)) / 100) * 100;
       let floor = Math.round((ask * (0.76 + Math.random() * 0.13)) / 100) * 100;
       const lockedAcc = /iPhone/i.test(tpl.name) && Math.random() < 0.42;
       let cons = tpl.cons;
-      if (lockedAcc) { ask = Math.max(2500, Math.round((ask * 0.62) / 100) * 100); floor = Math.max(2000, Math.round((floor * 0.62) / 100) * 100); cons = `${cons} Аккаунт залочен (нужен байпас).`; }
+      if (lockedAcc) {
+        ask = Math.max(2500, Math.round((ask * 0.62) / 100) * 100);
+        floor = Math.max(2000, Math.round((floor * 0.62) / 100) * 100);
+        cons = `${cons} Аккаунт залочен (нужен байпас).`;
+      }
       const fake = Math.random() < (tpl.cat === 'clothes' ? 0.36 : 0.24);
       const probes = tpl.cat === 'phone'
-        ? new Array({ label: 'Экран', kind: 'line' }, { label: 'Камера', kind: 'line' }, { label: 'IMEI лотка', kind: 'tag' }, { label: 'Пломбы', kind: 'tag' })
-        : new Array({ label: 'Шейная бирка', kind: 'tag' }, { label: 'Вош-тег', kind: 'tag' }, { label: 'Шов', kind: 'tag' }, { label: 'Бокс / чек', kind: 'tag' });
+        ? [{ label: 'Экран', kind: 'line' }, { label: 'Камера', kind: 'line' }, { label: 'IMEI лотка', kind: 'tag' }, { label: 'Пломбы', kind: 'tag' }]
+        : [{ label: 'Шейная бирка', kind: 'tag' }, { label: 'Вош-тег', kind: 'tag' }, { label: 'Шов', kind: 'tag' }, { label: 'Бокс / чек', kind: 'tag' }];
       const badIdx = fake ? Math.floor(Math.random() * probes.length) : -1;
       const lineIdx = tpl.cat === 'phone' ? Math.floor(Math.random() * 2) : -1;
       return {
@@ -394,31 +837,35 @@
         probes: probes.map((p, idx) => ({ ...p, bad: idx === badIdx, line: idx === lineIdx ? (Math.random() < 0.5 ? 'hair' : 'crack') : '', seen: false })),
       };
     }
+
     function makeGrailAd(city = getCity()) {
       const g = GRAILS.at(Math.floor(Math.random() * GRAILS.length));
       const ask = Math.round((g.market * city.mult * (0.72 + Math.random() * 0.22)) / 100) * 100;
       const floor = Math.round((ask * 0.84) / 100) * 100;
       const fake = Math.random() < 0.25;
-      const labels = new Array('Шейная бирка', 'Вош-тег', 'Шов', 'Архивный штамп');
+      const labels = ['Шейная бирка', 'Вош-тег', 'Шов', 'Архивный штамп'];
       const badIdx = fake ? Math.floor(Math.random() * labels.length) : -1;
       return {
         id: state.nextId++, cat: 'clothes', ...g, city: city.name, ask, floor, fake, rare: true, lockedAcc: false, paidCheck: false, taps: 0, probeMsg: '',
         probes: labels.map((label, idx) => ({ label, kind: 'tag', bad: idx === badIdx, line: '', seen: false })),
       };
     }
+
     function fillAds(reset = false) {
       const city = getCity();
-      if (reset) { state.ads = new Array(); state.detailId = null; }
+      if (reset) { state.ads = []; state.detailId = null; }
       while (state.ads.length < 48) state.ads.push(makeAd(city));
       state.ads = state.ads.filter((a) => !a.rare).slice(0, 48);
       for (let i = 0; i < 2; i += 1) state.ads.splice(Math.floor(Math.random() * (state.ads.length + 1)), 0, makeGrailAd(city));
-                                               }
-        function openScreen(name) {
+    }
+
+    function openScreen(name) {
       state.screen = name;
-      new Array('setup', 'home', 'avito', 'bag', 'rdz', 'rating', 'bank', 'tasks', 'jb').forEach((s) => document.getElementById(`scr-${s}`).classList.toggle('hidden', s !== name));
+      ['setup', 'home', 'avito', 'bag', 'rdz', 'rating', 'bank', 'tasks', 'jb'].forEach((s) => document.getElementById(`scr-${s}`).classList.toggle('hidden', s !== name));
       document.getElementById('home-wrap').classList.toggle('hidden', name === 'setup');
       render();
     }
+
     function startDealChat(adId) {
       let ch = state.chats.find((c) => c.side === 'buy' && c.adId === adId);
       if (!ch) {
@@ -427,12 +874,13 @@
           id: state.nextId++, side: 'buy', adId: ad.id, cat: ad.cat, kind: ad.kind, name: ad.name, col: ad.col, market: ad.market,
           fake: ad.fake, lockedAcc: Boolean(ad.lockedAcc), checkedFake: ad.probes.some((p) => p.seen && p.bad),
           current: ad.ask, floor: ad.floor, lowballs: 0, closed: false, done: false,
-          log: new Array({ from: 'other', text: `Привет. Отдам за ${fmt(ad.ask)}, берёшь?` }),
+          log: [{ from: 'other', text: `Привет. Отдам за ${fmt(ad.ask)}, берёшь?` }],
         };
         state.chats.unshift(ch);
       }
       state.detailId = null; state.avTab = 'chats'; state.activeChatId = ch.id; saveGame(); renderAvito();
     }
+
     function sendOffer(offer) {
       const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'buy');
       if (!ch || ch.closed || ch.done || !offer || offer <= 0) return;
@@ -450,6 +898,7 @@
       }
       saveGame(); renderAvito();
     }
+
     function buyFromChat() {
       const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'buy');
       if (!ch || ch.closed || ch.done) return;
@@ -458,10 +907,11 @@
       ch.log.push({ from: 'other', text: 'Сделка закрыта, вещь у тебя.' });
       state.bag.push({
         id: state.nextId++, cat: ch.cat, kind: ch.kind, name: ch.name, col: ch.col, paid: ch.current, market: ch.market,
-        fake: ch.fake, checked: ch.checkedFake, lockedAcc: Boolean(ch.lockedAcc), bolts: new Array(), jb: false, repaired: false, fixed: false, listed: false,
+        fake: ch.fake, checked: ch.checkedFake, lockedAcc: Boolean(ch.lockedAcc), bolts: [], jb: false, repaired: false, fixed: false, listed: false,
       });
       state.ads = state.ads.filter((a) => a.id !== ch.adId); saveGame(); render();
     }
+
     function listBagItem(itemId, askPrice) {
       const it = state.bag.find((x) => x.id === itemId);
       if (!it || it.listed || !askPrice || askPrice <= 0) return;
@@ -473,10 +923,11 @@
       const firstBid = Math.min(askPrice, Math.max(500, Math.round((askPrice * (0.74 + Math.random() * 0.12)) / 100) * 100));
       const ch = {
         id: state.nextId++, side: 'sell', bagId: it.id, name: `${buyer} · ${it.name}`, current: firstBid, maxPay, pushes: 0, closed: false, done: false,
-        log: new Array({ from: 'other', text: `Привет! За ${fmt(firstBid)} отдашь сегодня?` }),
+        log: [{ from: 'other', text: `Привет! За ${fmt(firstBid)} отдашь сегодня?` }],
       };
       state.chats.unshift(ch); state.avTab = 'chats'; state.activeChatId = ch.id; saveGame(); openScreen('avito');
     }
+
     function counterBuyer(targetPrice) {
       const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'sell');
       if (!ch || ch.closed || ch.done || !targetPrice || targetPrice <= 0) return;
@@ -491,6 +942,7 @@
       }
       saveGame(); renderAvito();
     }
+
     function acceptBuyer() {
       const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'sell');
       if (!ch || ch.closed || ch.done) return;
@@ -499,10 +951,12 @@
       state.bag = state.bag.filter((x) => x.id !== ch.bagId);
       ch.log.push({ from: 'other', text: `Забрал! На счёт упало ${fmt(got)}.` }); saveGame(); render();
     }
-        function renderSetup() {
+
+    function renderSetup() {
       document.getElementById('setup-cities').innerHTML = CITIES.map((c) => `<button class="city-btn ${state.cityId === c.id ? 'active' : ''}" data-city="${c.id}"><div><strong>${c.name}</strong></div><div class="muted">${c.km === 0 ? 'База' : `${c.km} км`}</div></button>`).join('');
       document.getElementById('start-btn').disabled = !(state.nick.trim().length > 0 && state.cityId);
     }
+
     function renderAvito() {
       document.getElementById('avito-city').textContent = `Авито · ${getCity().name}`;
       document.getElementById('feed-count').textContent = `${state.ads.length}/50`;
@@ -510,7 +964,7 @@
       document.querySelectorAll('[data-avtab]').forEach((b) => b.classList.toggle('active', b.dataset.avtab === state.avTab));
       document.querySelectorAll('[data-cat]').forEach((b) => b.classList.toggle('active', state.avTab === 'feed' && b.dataset.cat === state.cat));
       const grid = document.getElementById('avito-grid'), det = document.getElementById('avito-detail'), chatsList = document.getElementById('avito-chats-list'), chatFull = document.getElementById('avito-chat-full');
-      new Array(grid, det, chatsList, chatFull).forEach((el) => el.classList.add('hidden'));
+      [grid, det, chatsList, chatFull].forEach((el) => el.classList.add('hidden'));
       if (state.avTab === 'chats') {
         const ch = state.chats.find((c) => c.id === state.activeChatId);
         if (!ch) {
@@ -539,13 +993,25 @@
           buyBtn.disabled = locked || state.cash < ch.current;
         }
         return;
-        }
-          const ad = state.ads.find((a) => a.id === state.detailId);
+      }
+      const ad = state.ads.find((a) => a.id === state.detailId);
       if (ad) {
         det.classList.remove('hidden');
-        document.getElementById('det-title').textContent = ad.name; document.getElementById('det-pic').innerHTML = itemIcon(ad.kind, ad.col);
-        document.getElementById('det-price').textContent = fmt(ad.ask); document.getElementById('det-market').textContent = `${ad.city} · Рынок ~${fmt(ad.market)}`;
-        document.getElementById('det-desc').textContent = ad.desc; document.getElementById('det-cons').textContent = ad.cons;
+        const isPhone = ad.cat === 'phone';
+        const flipBtn = document.getElementById('det-flip');
+        const sideLbl = document.getElementById('det-side-label');
+        flipBtn.classList.toggle('hidden', !isPhone);
+        sideLbl.classList.toggle('hidden', !isPhone);
+        if (isPhone) {
+          sideLbl.textContent = state.detailSide === 'front' ? 'Экран (спереди)' : 'Корпус и камеры (сзади)';
+          flipBtn.textContent = state.detailSide === 'front' ? '↻ Вид сзади' : '↻ Вид спереди';
+        }
+        document.getElementById('det-title').textContent = ad.name;
+        document.getElementById('det-pic').innerHTML = itemIcon(ad.kind, ad.col, state.detailSide, ad.name);
+        document.getElementById('det-price').textContent = fmt(ad.ask);
+        document.getElementById('det-market').textContent = `${ad.city} · Рынок ~${fmt(ad.market)}`;
+        document.getElementById('det-desc').textContent = ad.desc;
+        document.getElementById('det-cons').textContent = ad.cons;
         const chkBtn = document.getElementById('unlock-check'); chkBtn.classList.toggle('hidden', ad.paidCheck); chkBtn.disabled = state.cash < 2000;
         document.getElementById('det-check-wrap').classList.toggle('hidden', !ad.paidCheck);
         document.getElementById('det-taps-left').textContent = `Нажатий: ${ad.taps}/5`;
@@ -555,34 +1021,40 @@
         return;
       }
       grid.classList.remove('hidden');
-      grid.innerHTML = state.ads.filter((a) => state.cat === 'all' || a.cat === state.cat).map((x) => `<button class="ad" data-ad="${x.id}"><div class="ad-pic">${itemIcon(x.kind, x.col)}</div><div class="ad-body"><div class="ad-price">${fmt(x.ask)}</div><div class="ad-title">${x.name}</div><div class="muted">${x.city}</div></div></button>`).join('');
+      grid.innerHTML = state.ads.filter((a) => state.cat === 'all' || a.cat === state.cat).map((x) => `<button class="ad" data-ad="${x.id}"><div class="ad-pic">${itemIcon(x.kind, x.col, 'back', x.name)}</div><div class="ad-body"><div class="ad-price">${fmt(x.ask)}</div><div class="ad-title">${x.name}</div><div class="muted">${x.city}</div></div></button>`).join('');
     }
+
     function renderBag() {
       document.getElementById('bag-count').textContent = `${state.bag.length} шт`;
       document.getElementById('bag-list').innerHTML = state.bag.length ? state.bag.map((it) => {
         const rec = Math.round((it.market * getCity().mult * (it.fixed ? 1.12 : 1)) / 100) * 100;
-        return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${it.lockedAcc ? 'LOCK' : !it.checked ? 'Не проверено' : it.fake ? 'ПАЛЬ' : 'Оригинал'}</span></div><div class="muted" style="margin-bottom:9px;">Взял: ${fmt(it.paid)} · Ориентир: ${fmt(rec)}</div><div class="row" style="margin-bottom:7px;"><button class="b sm" data-fix="${it.id}" ${it.fixed || it.listed ? 'disabled' : ''}>Подшаманить −1500 ₽</button></div><div class="row"><input type="number" id="ask-${it.id}" value="${rec}" ${it.listed ? 'disabled' : ''}><button class="g sm" data-list="${it.id}" style="flex:0 0 auto;" ${it.listed ? 'disabled' : ''}>${it.listed ? 'В чатах' : 'На Авито'}</button></div></div>`;
+        return `<div class="glass"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><div style="flex:0 0 62px;height:62px;border-radius:12px;background:#10131c;display:grid;place-items:center;overflow:hidden;">${itemIcon(it.kind, it.col, 'back', it.name)}</div><div style="flex:1;min-width:0;"><div class="bar" style="margin-bottom:2px;"><strong>${it.name}</strong><span>${it.lockedAcc ? 'LOCK' : !it.checked ? 'Не проверено' : it.fake ? 'ПАЛЬ' : 'Оригинал'}</span></div><div class="muted">Взял: ${fmt(it.paid)} · Ориентир: ${fmt(rec)}</div></div></div><div class="row" style="margin-bottom:7px;"><button class="b sm" data-fix="${it.id}" ${it.fixed || it.listed ? 'disabled' : ''}>Подшаманить −1500 ₽</button></div><div class="row"><input type="number" id="ask-${it.id}" value="${rec}" ${it.listed ? 'disabled' : ''}><button class="g sm" data-list="${it.id}" style="flex:0 0 auto;" ${it.listed ? 'disabled' : ''}>${it.listed ? 'В чатах' : 'На Авито'}</button></div></div>`;
       }).join('') : '<div class="glass muted">Пока пусто — купи вещь в Авито.</div>';
     }
+
     const renderRdz = () => { document.getElementById('rdz-from').textContent = getCity().name; document.getElementById('rdz-list').innerHTML = CITIES.map((c) => { const cost = ticketCost(state.cityId, c.id), here = c.id === state.cityId; return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${c.name}</strong><span>${here ? 'Ты здесь' : fmt(cost)}</span></div><div class="muted" style="margin-bottom:9px;">${Math.abs(getCity().km - c.km)} км · Цены ×${c.mult}</div><button class="${here ? '' : 'r'}" style="width:100%;" data-go="${c.id}" ${here || state.cash < cost ? 'disabled' : ''}>${here ? 'Текущий город' : `Поехать за ${fmt(cost)}`}</button></div>`; }).join(''); };
     const renderRating = () => { document.getElementById('rating-list').innerHTML = `<div class="rank me"><span><strong>#1</strong> ${state.nick || 'Ты'}</span><strong>${fmt(state.cash)}</strong></div><div class="glass muted">Боты убраны — в локальной сборке виден только твой профиль.</div>`; };
+
     function renderBank() {
       const el = document.getElementById('bank-view');
       if (!state.loan) { el.innerHTML = `<div class="glass"><div class="muted">Текущий баланс</div><div class="cash ${state.cash < 0 ? 'neg' : ''}">${fmt(state.cash)}</div></div><div class="glass"><h3>Взять 20 000 ₽</h3><div class="muted" style="margin:4px 0 9px;">Чем дольше срок, тем выше возврат. Просрочка загоняет в минус и режет поступления.</div><div class="row"><button class="a sm" data-loan="3">3 ч · 22к</button><button class="a sm" data-loan="7">7 ч · 25к</button><button class="r sm" data-loan="24">24 ч · 30к</button></div></div>`; return; }
       const leftMs = state.loan.dueAt - Date.now(), status = leftMs > 0 ? `Осталось ~${Math.ceil(leftMs / 60000)} мин` : 'Просрочено · −60% с поступлений';
       el.innerHTML = `<div class="glass"><div class="muted">Баланс</div><div class="cash ${state.cash < 0 ? 'neg' : ''}">${fmt(state.cash)}</div></div><div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>Долг</strong><span>${fmt(state.loan.left)}</span></div><div class="muted" style="margin-bottom:9px;">${status}</div><button class="g" style="width:100%;" id="pay-loan" ${state.cash <= 0 ? 'disabled' : ''}>Погасить с баланса</button></div>`;
     }
+
     const renderTasks = () => { document.getElementById('tasks-done').textContent = `${TASKS.filter((t) => state.claimed[t.id]).length}/${TASKS.length}`; document.getElementById('tasks-list').innerHTML = TASKS.map((t) => { const cur = state.stats[t.key] || 0, got = Boolean(state.claimed[t.id]); return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${t.title}</strong><span>+${fmt(t.reward)}</span></div><div class="muted" style="margin-bottom:9px;">Прогресс: ${Math.min(cur, t.need)}/${t.need}</div><button class="${got ? '' : 'g'} sm" style="width:100%;" data-claim="${t.id}" ${got || cur < t.need ? 'disabled' : ''}>${got ? 'Получено' : 'Забрать награду'}</button></div>`; }).join(''); };
+
     function renderJb() {
       const phones = state.bag.filter((it) => /iPhone/i.test(it.name)), el = document.getElementById('jb-list');
       if (!phones.length) { el.innerHTML = '<div class="glass muted">Купи любой iPhone в Авито.</div>'; return; }
       el.innerHTML = phones.map((it) => {
-        if (!Array.isArray(it.bolts)) it.bolts = new Array();
+        if (!Array.isArray(it.bolts)) it.bolts = [];
         const hint = it.repaired ? 'Собран (+15%)' : `Порядок: ${BOLT_ORDER.join(' → ')} · шаг ${it.bolts.length}/4`;
-        return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${it.lockedAcc ? 'LOCK' : it.jb ? 'JB' : 'iOS'}</span></div><div class="muted" style="margin-bottom:8px;">${hint}</div><div class="row" style="margin-bottom:8px;"><button class="a sm" data-bypass="${it.id}" ${!it.lockedAcc ? 'disabled' : ''}>Байпас</button><button class="b sm" data-jb="${it.id}" ${it.jb || it.lockedAcc ? 'disabled' : ''}>Джейлбрейк</button></div><div class="row">${new Array(1, 2, 3, 4).map((n) => `<button class="${it.bolts.includes(n) ? 'g' : ''} sm" data-bolt="${it.id}:${n}" ${it.repaired ? 'disabled' : ''}>Болт ${n}</button>`).join('')}</div></div>`;
+        return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${it.lockedAcc ? 'LOCK' : it.jb ? 'JB' : 'iOS'}</span></div><div class="muted" style="margin-bottom:8px;">${hint}</div><div class="row" style="margin-bottom:8px;"><button class="a sm" data-bypass="${it.id}" ${!it.lockedAcc ? 'disabled' : ''}>Байпас</button><button class="b sm" data-jb="${it.id}" ${it.jb || it.lockedAcc ? 'disabled' : ''}>Джейлбрейк</button></div><div class="row">${[1, 2, 3, 4].map((n) => `<button class="${it.bolts.includes(n) ? 'g' : ''} sm" data-bolt="${it.id}:${n}" ${it.repaired ? 'disabled' : ''}>Болт ${n}</button>`).join('')}</div></div>`;
       }).join('');
     }
-        function render() {
+
+    function render() {
       checkLoanPenalty(); const city = getCity(); updateMskClock();
       document.getElementById('st-cash').textContent = fmt(state.cash);
       document.getElementById('home-nick').textContent = state.nick || '—';
@@ -592,6 +1064,7 @@
       if (state.screen === 'rdz') renderRdz(); if (state.screen === 'rating') renderRating(); if (state.screen === 'bank') renderBank();
       if (state.screen === 'tasks') renderTasks(); if (state.screen === 'jb') renderJb();
     }
+
     document.getElementById('nick-input').addEventListener('input', (e) => { state.nick = e.target.value.slice(0, 30); document.getElementById('nick-len').textContent = String(state.nick.length); renderSetup(); });
     document.getElementById('setup-cities').addEventListener('click', (e) => { const b = e.target.closest('[data-city]'); if (b) { state.cityId = b.dataset.city; renderSetup(); } });
     document.getElementById('start-btn').addEventListener('click', () => { state.nick = state.nick.trim().slice(0, 30); if (!state.nick || !state.cityId) return; if (state.nick.toLowerCase() === 'яблочкин' && !localStorage.getItem(YAB_KEY)) { localStorage.setItem(YAB_KEY, '1'); state.cash += 3000000; } fillAds(true); saveGame(); openScreen('home'); });
@@ -599,7 +1072,8 @@
     document.body.addEventListener('click', (e) => { const n = e.target.closest('[data-open]'); if (n) openScreen(n.dataset.open); });
     document.querySelectorAll('[data-avtab]').forEach((b) => b.addEventListener('click', () => { state.avTab = b.dataset.avtab; state.detailId = null; renderAvito(); }));
     document.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { state.avTab = 'feed'; state.detailId = null; state.cat = state.cat === b.dataset.cat ? 'all' : b.dataset.cat; renderAvito(); }));
-    document.getElementById('avito-grid').addEventListener('click', (e) => { const c = e.target.closest('[data-ad]'); if (c) { state.detailId = Number(c.dataset.ad); renderAvito(); } });
+    document.getElementById('avito-grid').addEventListener('click', (e) => { const c = e.target.closest('[data-ad]'); if (c) { state.detailId = Number(c.dataset.ad); state.detailSide = 'back'; renderAvito(); } });
+    document.getElementById('det-flip').addEventListener('click', () => { state.detailSide = state.detailSide === 'back' ? 'front' : 'back'; renderAvito(); });
     document.getElementById('det-back').addEventListener('click', () => { state.detailId = null; renderAvito(); });
     document.getElementById('unlock-check').addEventListener('click', () => { const ad = state.ads.find((a) => a.id === state.detailId); if (ad && !ad.paidCheck && state.cash >= 2000) { state.cash -= 2000; ad.paidCheck = true; saveGame(); render(); } });
     document.getElementById('det-tags').addEventListener('click', (e) => { const b = e.target.closest('[data-probe]'), ad = state.ads.find((a) => a.id === state.detailId); if (!b || !ad || ad.taps >= 5) return; const p = ad.probes.at(Number(b.dataset.probe)); ad.taps += 1; p.seen = true; ad.probeMsg = p.line === 'hair' ? `${p.label}: странная полоса — похоже на волос.` : p.line === 'crack' ? `${p.label}: странная полоса — похоже на трещину.` : p.bad ? `${p.label}: криво — пахнет палью.` : `${p.label}: без вопросов.`; saveGame(); renderAvito(); });
@@ -622,12 +1096,13 @@
       else if (jb) { const it = state.bag.find((x) => x.id === jb); if (!it) return; it.jb = true; it.market = Math.round(it.market * 1.08); note.textContent = 'Джейлбрейк встал: ориентир +8%.'; saveGame(); render(); }
       else if (boltRaw) {
         const pair = boltRaw.split(':').map(Number), it = state.bag.find((x) => x.id === pair.at(0)); if (!it || it.repaired) return;
-        if (!Array.isArray(it.bolts)) it.bolts = new Array();
+        if (!Array.isArray(it.bolts)) it.bolts = [];
         if (BOLT_ORDER.at(it.bolts.length) === pair.at(1)) { it.bolts.push(pair.at(1)); if (it.bolts.length === 4) { it.repaired = true; it.market = Math.round(it.market * 1.15); note.textContent = 'Плата прижата ровно: ориентир +15%.'; } else note.textContent = `Болт ${pair.at(1)} сел.`; }
-        else { it.bolts = new Array(); note.textContent = `Шлейф перекосило — болты сброшены, начни с ${BOLT_ORDER.at(0)}.`; }
+        else { it.bolts = []; note.textContent = `Шлейф перекосило — болты сброшены, начни с ${BOLT_ORDER.at(0)}.`; }
         saveGame(); render();
       }
     });
+
     loadGame();
     if (state.nick && state.cityId) { fillAds(false); openScreen('home'); } else render();
     setInterval(updateMskClock, 15000);
