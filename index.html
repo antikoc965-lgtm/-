@@ -64,8 +64,7 @@
       height: 24px;
       background: #020305;
       border-radius: 0 0 16px 16px;
-    }
-        .screen { flex: 1; padding: 8px 13px 14px; overflow-y: auto; }
+    }    .screen { flex: 1; padding: 8px 13px 14px; overflow-y: auto; }
     .hidden { display: none !important; }
     .glass {
       background: var(--card);
@@ -177,7 +176,7 @@
     }
   </style>
 </head>
-<body>
+  <body>
   <div class="iphonex">
     <div class="top-x">
       <span id="st-msk">--:--</span>
@@ -273,10 +272,17 @@
           <strong>Задания</strong>
           <div class="muted">Цели и награды</div>
         </button>
+
+        <button class="app-tile" data-open="jb">
+          <div class="app-ico" style="background:linear-gradient(145deg,#38bdf8,#6366f1);">
+            <strong>JB</strong>
+          </div>
+          <strong>Джейлбрейк</strong>
+          <div class="muted">Байпас, твики, болты</div>
+        </button>
       </div>
     </main>
-
-    <main id="scr-avito" class="screen hidden">
+        <main id="scr-avito" class="screen hidden">
       <div class="bar">
         <strong id="avito-city">Авито</strong>
         <span class="muted" id="feed-count">0/50</span>
@@ -390,13 +396,24 @@
       <div id="tasks-list"></div>
     </main>
 
+    <main id="scr-jb" class="screen hidden">
+      <div class="bar">
+        <strong>Джейлбрейк</strong>
+        <span class="muted">iOS · болты</span>
+      </div>
+      <div id="jb-note" class="muted" style="margin-bottom:8px;">Выбери iPhone</div>
+      <div id="jb-list"></div>
+    </main>
+
     <div id="home-wrap" class="home-wrap hidden">
       <button id="home-btn" class="home-circle" aria-label="В меню"></button>
     </div>
   </div>
 
   <script>
-        const SAVE_KEY = 'perekup_os_x_v1';
+        const SAVE_KEY = 'perekup_os_x_v2';
+    const YAB_KEY = 'perekup_yablochkin_used';
+    const BOLT_ORDER =;
     const CITIES = [
       { id: 'spb', name: 'Санкт-Петербург', km: 0, mult: 1.0 },
       { id: 'msk', name: 'Москва', km: 650, mult: 1.08 },
@@ -408,24 +425,44 @@
     const CATALOG = [
       { cat: 'phone', kind: 'iphone16', name: 'iPhone 16, 128 ГБ', market: 79000, col: '#94a3b8', desc: 'Двойная вертикальная камера, корпус ровный.', cons: 'Мелкая риска у порта, коробка потёрта.' },
       { cat: 'phone', kind: 'iphone16', name: 'iPhone 16 Pro, 256 ГБ', market: 112000, col: '#d4c5b2', desc: 'Титан живой, eSIM ок, не тонул.', cons: 'Царапка на рамке, кабель не родной.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 4s, 32 ГБ · статус', market: 14000, col: '#cbd5e1', desc: 'Стекло с двух сторон, 30-pin.', cons: 'Слабая АКБ, старый iOS.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 5s Gold, 64 ГБ', market: 16500, col: '#fbbf24', desc: 'Тот самый корпус, Touch ID ок.', cons: 'Сколы на фаске.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone X Silver, 256 ГБ', market: 24000, col: '#e2e8f0', desc: 'Стальная рамка, OLED без пятен.', cons: 'Греется на зарядке.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 11 Pro Midnight, 256', market: 33000, col: '#4ade80', desc: 'Матовое стекло, 3 камеры.', cons: 'АКБ 79%, мелкие риски.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 13 mini, 128 ГБ', market: 42000, col: '#38bdf8', desc: 'Компакт, удобно лежит в руке.', cons: 'Потёрта грань у камеры.' },
       { cat: 'phone', kind: 'phone', name: 'Nothing Phone (3a), 128 ГБ', market: 27000, col: '#38bdf8', desc: 'Глифы светятся ровно, носился в чехле.', cons: 'Нет блока, потёртость у разъёма.' },
       { cat: 'phone', kind: 'phone', name: 'Tecno Spark 20, 256 ГБ', market: 11500, col: '#a78bfa', desc: 'Брал как второй аппарат, связь держит.', cons: 'АКБ 84%, царапина на плёнке.' },
       { cat: 'phone', kind: 'phone', name: 'Infinix Hot 40 Pro, 256 ГБ', market: 12000, col: '#c084fc', desc: 'Экран без выгораний, комплект почти весь.', cons: 'Мятый угол коробки, чек выцвел.' },
       { cat: 'clothes', kind: 'shoe', name: 'Balenciaga Runner Graffiti', market: 48000, col: '#ff6b6b', desc: 'Пара с рук, пыльник есть.', cons: 'Стёрта пятка, граффити поблёкло.' },
+      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga 3XL Extreme', market: 64000, col: '#f87171', desc: 'Широкая подошва, запасные шнурки.', cons: 'Пыль в сетке.' },
+      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga Defender Bouncer', market: 58000, col: '#fb7185', desc: 'Протектор живой, без трещин.', cons: 'Тяжёлые, мятый бокс.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Balenciaga Political Hoodie', market: 46000, col: '#60a5fa', desc: 'Вышивка ровная, плотный флис.', cons: 'Выцвел капюшон.' },
       { cat: 'clothes', kind: 'hoodie', name: 'Vetements TFD Hoodie', market: 56000, col: '#a855f7', desc: 'Тяжёлый хлопок, садится оверсайзом.', cons: 'Катышки на манжетах.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Vetements Sexual Fantasies', market: 72000, col: '#c084fc', desc: 'Тяжёлый оверсайз, принт целый.', cons: 'Потёрты манжеты.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Vetements Metal Logo Hoodie', market: 61000, col: '#a855f7', desc: 'Плотный хлопок, бирки на месте.', cons: 'Катышки внутри.' },
+      { cat: 'clothes', kind: 'tee', name: 'Vetements Titanic Split Tee', market: 38000, col: '#818cf8', desc: 'Двойной крой, швы ровные.', cons: 'Мягкий ворот.' },
+      { cat: 'clothes', kind: 'shoe', name: 'Rick Owens Geobasket', market: 68000, col: '#e2e8f0', desc: 'Кожа плотная, молнии ходят.', cons: 'Стёрт угол пятки.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Chrome Hearts Horseshoe Zip', market: 95000, col: '#cbd5e1', desc: 'Серебряный кинжал на бегунке.', cons: 'Трещинки на принте.' },
+      { cat: 'clothes', kind: 'tee', name: 'Undercover AW05 Arts Tee', market: 41000, col: '#34d399', desc: 'Японский архив, мягкий трикотаж.', cons: 'Выцвел ярлык.' },
+      { cat: 'clothes', kind: 'belt', name: 'BB Simon Crystal Belt', market: 29000, col: '#ffd60a', desc: 'Стразы блестят, кожа целая.', cons: 'Нет пары камней у пряжки.' },
       { cat: 'clothes', kind: 'belt', name: '1017 ALYX 9SM Belt', market: 21000, col: '#ffd60a', desc: 'Кобра защёлкивается чётко.', cons: 'Сбита краска на пряжке.' },
       { cat: 'clothes', kind: 'tee', name: 'Number (N)ine Archive Tee', market: 34000, col: '#34d399', desc: 'Архивный крой, принт мягкий.', cons: 'Выцвел ворот, микродырка у шва.' },
       { cat: 'clothes', kind: 'shoe', name: 'Maison Margiela Replica', market: 39000, col: '#60a5fa', desc: 'Замша живая, шнурки родные.', cons: 'Залом на мыске.' },
+    ];
+    const GRAILS = [
+      { kind: 'hoodie', name: 'АРХИВ · Raf Simons AW01 Riot Bomber', market: 890000, col: '#ffd60a', desc: 'Редкий архив 2001 года, нашивки на месте.', cons: 'Выцвела подкладка, без родного чехла.' },
+      { kind: 'shoe', name: 'АРХИВ · Rick Owens Dunk OG 2008', market: 540000, col: '#ff453a', desc: 'Ранний выпуск до смены подошвы, кожа мягкая.', cons: 'Подтёрта пятка, менялись шнурки.' },
+      { kind: 'tee', name: 'АРХИВ · Number (N)ine AW03 Touch Me', market: 320000, col: '#34d399', desc: 'Редкий тираж, правильный вес хлопка.', cons: 'Микротрещины принта, потёртый ярлык.' },
     ];
     const BUYER_NICKS = ['скуп_рядом', 'заберу_сегодня', 'перекуп_центр', 'ищу_себе', 'торг_быстрый'];
     const state = {
       nick: '', cityId: '', cash: 45000, screen: 'setup',
       avTab: 'feed', cat: 'all', ads: [], detailId: null,
       chats: [], activeChatId: null, bag: [], nextId: 1,
-      loan: null, stats: { bought: 0, listed: 0, sold: 0, trips: 0 },
-      claimed: {},
+      loan: null, stats: { bought: 0, listed: 0, sold: 0, trips: 0 }, claimed: {},
     };
-    const fmt = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
+    
+        const fmt = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
     const getCity = (id = state.cityId) => CITIES.find((c) => c.id === id) || CITIES[0];
     const ticketCost = (a, b) => (a === b ? 0 : Math.round(900 + Math.abs(getCity(a).km - getCity(b).km) * 2.4));
     function saveGame() {
@@ -469,8 +506,8 @@
       if (kind === 'hoodie') return `<svg width="74" height="70" viewBox="0 0 78 74" fill="none"><path d="M27 12C27 7 51 7 51 12L66 24L60 36L53 31V64H25V31L18 36L12 24L27 12Z" fill="#111827" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/><rect x="30" y="44" width="18" height="10" rx="3" stroke="${col}" stroke-width="2"/></svg>`;
       if (kind === 'belt') return `<svg width="82" height="56" viewBox="0 0 84 58" fill="none"><rect x="8" y="22" width="68" height="14" rx="7" fill="#111827" stroke="${col}" stroke-width="2.5"/><rect x="31" y="17" width="22" height="24" rx="4" fill="${col}"/><rect x="38" y="23" width="8" height="12" rx="2" fill="#111827"/></svg>`;
       return `<svg width="74" height="68" viewBox="0 0 78 72" fill="none"><path d="M26 14L39 20L52 14L67 24L59 36L52 31V62H26V31L19 36L11 24L26 14Z" fill="#111827" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-                                                     }
-        function addIncome(amount) {
+    }
+    function addIncome(amount) {
       let net = Math.round(amount);
       if (state.loan && Date.now() > state.loan.dueAt && state.loan.left > 0) {
         const take = Math.min(state.loan.left, Math.max(100, Math.round(net * 0.6)));
@@ -488,43 +525,56 @@
     }
     function makeAd(city = getCity()) {
       const tpl = CATALOG[Math.floor(Math.random() * CATALOG.length)];
-      const ask = Math.round((tpl.market * city.mult * (0.64 + Math.random() * 0.32)) / 100) * 100;
-      const floor = Math.round((ask * (0.76 + Math.random() * 0.13)) / 100) * 100;
+      let ask = Math.round((tpl.market * city.mult * (0.64 + Math.random() * 0.32)) / 100) * 100;
+      let floor = Math.round((ask * (0.76 + Math.random() * 0.13)) / 100) * 100;
+      const lockedAcc = /iPhone/i.test(tpl.name) && Math.random() < 0.42;
+      let cons = tpl.cons;
+      if (lockedAcc) {
+        ask = Math.max(2500, Math.round((ask * 0.62) / 100) * 100);
+        floor = Math.max(2000, Math.round((floor * 0.62) / 100) * 100);
+        cons = `${cons} Аккаунт залочен (нужен байпас).`;
+      }
       const fake = Math.random() < (tpl.cat === 'clothes' ? 0.36 : 0.24);
       const probes = tpl.cat === 'phone'
-        ? [
-            { label: 'Экран', kind: 'line' },
-            { label: 'Камера', kind: 'line' },
-            { label: 'IMEI лотка', kind: 'tag' },
-            { label: 'Пломбы', kind: 'tag' },
-          ]
-        : [
-            { label: 'Шейная бирка', kind: 'tag' },
-            { label: 'Вош-тег', kind: 'tag' },
-            { label: 'Шов', kind: 'tag' },
-            { label: 'Бокс / чек', kind: 'tag' },
-          ];
+        ? [{ label: 'Экран', kind: 'line' }, { label: 'Камера', kind: 'line' }, { label: 'IMEI лотка', kind: 'tag' }, { label: 'Пломбы', kind: 'tag' }]
+        : [{ label: 'Шейная бирка', kind: 'tag' }, { label: 'Вош-тег', kind: 'tag' }, { label: 'Шов', kind: 'tag' }, { label: 'Бокс / чек', kind: 'tag' }];
       const badIdx = fake ? Math.floor(Math.random() * probes.length) : -1;
       const lineIdx = tpl.cat === 'phone' ? Math.floor(Math.random() * 2) : -1;
       return {
-        id: state.nextId++, ...tpl, city: city.name, ask, floor, fake,
+        id: state.nextId++, ...tpl, cons, city: city.name, ask, floor, fake, lockedAcc,
         paidCheck: false, taps: 0, probeMsg: '',
         probes: probes.map((p, idx) => ({
-          ...p,
-          bad: idx === badIdx,
+          ...p, bad: idx === badIdx,
           line: idx === lineIdx ? (Math.random() < 0.5 ? 'hair' : 'crack') : '',
           seen: false,
         })),
       };
     }
+    function makeGrailAd(city = getCity()) {
+      const g = GRAILS[Math.floor(Math.random() * GRAILS.length)];
+      const ask = Math.round((g.market * city.mult * (0.72 + Math.random() * 0.22)) / 100) * 100;
+      const floor = Math.round((ask * 0.84) / 100) * 100;
+      const fake = Math.random() < 0.25;
+      const labels = ['Шейная бирка', 'Вош-тег', 'Шов', 'Архивный штамп'];
+      const badIdx = fake ? Math.floor(Math.random() * labels.length) : -1;
+      return {
+        id: state.nextId++, cat: 'clothes', ...g, city: city.name, ask, floor, fake, rare: true,
+        lockedAcc: false, paidCheck: false, taps: 0, probeMsg: '',
+        probes: labels.map((label, idx) => ({ label, kind: 'tag', bad: idx === badIdx, line: '', seen: false })),
+      };
+    }
     function fillAds(reset = false) {
       const city = getCity();
       if (reset) { state.ads = []; state.detailId = null; }
-      while (state.ads.length < 50) state.ads.push(makeAd(city));
-    }
-    function openScreen(name) {
+      while (state.ads.length < 48) state.ads.push(makeAd(city));
+      state.ads = state.ads.filter((a) => !a.rare).slice(0, 48);
+      for (let i = 0; i < 2; i += 1) {
+        const pos = Math.floor(Math.random() * (state.ads.length + 1));
+        state.ads.splice(pos, 0, makeGrailAd(city));
+      }
+           function openScreen(name) {
       state.screen = name;
-      ['setup', 'home', 'avito', 'bag', 'rdz', 'rating', 'bank', 'tasks'].forEach((s) => {
+      ['setup', 'home', 'avito', 'bag', 'rdz', 'rating', 'bank', 'tasks', 'jb'].forEach((s) => {
         document.getElementById(`scr-${s}`).classList.toggle('hidden', s !== name);
       });
       document.getElementById('home-wrap').classList.toggle('hidden', name === 'setup');
@@ -538,6 +588,7 @@
         ch = {
           id: state.nextId++, side: 'buy', adId: ad.id, cat: ad.cat, kind: ad.kind,
           name: ad.name, col: ad.col, market: ad.market, fake: ad.fake,
+          lockedAcc: Boolean(ad.lockedAcc),
           checkedFake: ad.probes.some((p) => p.seen && p.bad),
           current: ad.ask, floor: ad.floor, lowballs: 0, closed: false, done: false,
           log: [{ from: 'other', text: `Привет. Отдам за ${fmt(ad.ask)}, берёшь?` }],
@@ -587,6 +638,7 @@
       state.bag.push({
         id: state.nextId++, cat: ch.cat, kind: ch.kind, name: ch.name, col: ch.col,
         paid: ch.current, market: ch.market, fake: ch.fake, checked: ch.checkedFake,
+        lockedAcc: Boolean(ch.lockedAcc), bolts: [], jb: false, repaired: false,
         fixed: false, listed: false,
       });
       state.ads = state.ads.filter((a) => a.id !== ch.adId);
@@ -596,6 +648,11 @@
     function listBagItem(itemId, askPrice) {
       const it = state.bag.find((x) => x.id === itemId);
       if (!it || it.listed || !askPrice || askPrice <= 0) return;
+      if (it.lockedAcc) {
+        const note = document.getElementById('bag-note');
+        if (note) note.textContent = 'Сначала сними лок аккаунта в «Джейлбрейк».';
+        return;
+      }
       it.listed = true;
       state.stats.listed += 1;
       const buyer = BUYER_NICKS[Math.floor(Math.random() * BUYER_NICKS.length)];
@@ -645,8 +702,15 @@
       ch.log.push({ from: 'other', text: `Забрал! На счёт упало ${fmt(got)}.` });
       saveGame();
       render();
+        }
     }
-        function renderSetup() {
+        const TASKS = [
+      { id: 'buy1', title: 'Выкупить первую вещь', need: 1, key: 'bought', reward: 3000 },
+      { id: 'list1', title: 'Выставить вещь на Авито', need: 1, key: 'listed', reward: 2500 },
+      { id: 'sell1', title: 'Закрыть продажу в чате', need: 1, key: 'sold', reward: 5000 },
+      { id: 'trip1', title: 'Съездить в другой город (РДЖ)', need: 1, key: 'trips', reward: 4000 },
+    ];
+    function renderSetup() {
       document.getElementById('setup-cities').innerHTML = CITIES.map((c) => `
         <button class="city-btn ${state.cityId === c.id ? 'active' : ''}" data-city="${c.id}">
           <div><strong>${c.name}</strong></div>
@@ -698,8 +762,8 @@
           buyBtn.disabled = locked || state.cash < ch.current;
         }
         return;
-      }
-      const ad = state.ads.find((a) => a.id === state.detailId);
+    }
+          const ad = state.ads.find((a) => a.id === state.detailId);
       if (ad) {
         det.classList.remove('hidden');
         document.getElementById('det-title').textContent = ad.name;
@@ -733,24 +797,13 @@
       document.getElementById('bag-list').innerHTML = state.bag.length ? state.bag.map((it) => {
         const rec = Math.round((it.market * getCity().mult * (it.fixed ? 1.12 : 1)) / 100) * 100;
         return `<div class="glass">
-          <div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${!it.checked ? 'Не проверено' : it.fake ? 'ПАЛЬ' : 'Оригинал'}</span></div>
+          <div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${it.lockedAcc ? 'LOCK' : !it.checked ? 'Не проверено' : it.fake ? 'ПАЛЬ' : 'Оригинал'}</span></div>
           <div class="muted" style="margin-bottom:9px;">Взял: ${fmt(it.paid)} · Ориентир: ${fmt(rec)}</div>
-          <div class="row" style="margin-bottom:7px;">
-            <button class="b sm" data-fix="${it.id}" ${it.fixed || it.listed ? 'disabled' : ''}>Подшаманить −1500 ₽</button>
-          </div>
-          <div class="row">
-            <input type="number" id="ask-${it.id}" value="${rec}" ${it.listed ? 'disabled' : ''}>
-            <button class="g sm" data-list="${it.id}" style="flex:0 0 auto;" ${it.listed ? 'disabled' : ''}>${it.listed ? 'В чатах' : 'На Авито'}</button>
-          </div>
+          <div class="row" style="margin-bottom:7px;"><button class="b sm" data-fix="${it.id}" ${it.fixed || it.listed ? 'disabled' : ''}>Подшаманить −1500 ₽</button></div>
+          <div class="row"><input type="number" id="ask-${it.id}" value="${rec}" ${it.listed ? 'disabled' : ''}><button class="g sm" data-list="${it.id}" style="flex:0 0 auto;" ${it.listed ? 'disabled' : ''}>${it.listed ? 'В чатах' : 'На Авито'}</button></div>
         </div>`;
       }).join('') : '<div class="glass muted">Пока пусто — купи вещь в Авито.</div>';
-                                                                                            }
-        const TASKS = [
-      { id: 'buy1', title: 'Выкупить первую вещь', need: 1, key: 'bought', reward: 3000 },
-      { id: 'list1', title: 'Выставить вещь на Авито', need: 1, key: 'listed', reward: 2500 },
-      { id: 'sell1', title: 'Закрыть продажу в чате', need: 1, key: 'sold', reward: 5000 },
-      { id: 'trip1', title: 'Съездить в другой город (РДЖ)', need: 1, key: 'trips', reward: 4000 },
-    ];
+    }
     function renderRdz() {
       document.getElementById('rdz-from').textContent = getCity().name;
       document.getElementById('rdz-list').innerHTML = CITIES.map((c) => {
@@ -761,8 +814,7 @@
       }).join('');
     }
     function renderRating() {
-      const el = document.getElementById('rating-list');
-      el.innerHTML = `<div class="rank me"><span><strong>#1</strong> ${state.nick || 'Ты'}</span><strong>${fmt(state.cash)}</strong></div>
+      document.getElementById('rating-list').innerHTML = `<div class="rank me"><span><strong>#1</strong> ${state.nick || 'Ты'}</span><strong>${fmt(state.cash)}</strong></div>
         <div class="glass muted">Боты убраны — в локальной сборке виден только твой профиль.</div>`;
     }
     function renderBank() {
@@ -770,11 +822,7 @@
       if (!state.loan) {
         el.innerHTML = `<div class="glass"><div class="muted">Текущий баланс</div><div class="cash ${state.cash < 0 ? 'neg' : ''}">${fmt(state.cash)}</div></div>
           <div class="glass"><h3>Взять 20 000 ₽</h3><div class="muted" style="margin:4px 0 9px;">Чем дольше срок, тем выше возврат. Просрочка загоняет в минус и режет поступления.</div>
-            <div class="row">
-              <button class="a sm" data-loan="3">3 ч · 22к</button>
-              <button class="a sm" data-loan="7">7 ч · 25к</button>
-              <button class="r sm" data-loan="24">24 ч · 30к</button>
-            </div></div>`;
+            <div class="row"><button class="a sm" data-loan="3">3 ч · 22к</button><button class="a sm" data-loan="7">7 ч · 25к</button><button class="r sm" data-loan="24">24 ч · 30к</button></div></div>`;
         return;
       }
       const leftMs = state.loan.dueAt - Date.now();
@@ -784,9 +832,8 @@
           <div class="muted" style="margin-bottom:9px;">${status}</div>
           <button class="g" style="width:100%;" id="pay-loan" ${state.cash <= 0 ? 'disabled' : ''}>Погасить с баланса</button></div>`;
     }
-        function renderTasks() {
-      const done = TASKS.filter((t) => state.claimed[t.id]).length;
-      document.getElementById('tasks-done').textContent = `${done}/${TASKS.length}`;
+    function renderTasks() {
+      document.getElementById('tasks-done').textContent = `${TASKS.filter((t) => state.claimed[t.id]).length}/${TASKS.length}`;
       document.getElementById('tasks-list').innerHTML = TASKS.map((t) => {
         const cur = state.stats[t.key] || 0, got = Boolean(state.claimed[t.id]);
         return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${t.title}</strong><span>+${fmt(t.reward)}</span></div>
@@ -794,7 +841,20 @@
           <button class="${got ? '' : 'g'} sm" style="width:100%;" data-claim="${t.id}" ${got || cur < t.need ? 'disabled' : ''}>${got ? 'Получено' : 'Забрать награду'}</button></div>`;
       }).join('');
     }
-    function render() {
+    function renderJb() {
+      const phones = state.bag.filter((it) => /iPhone/i.test(it.name));
+      const el = document.getElementById('jb-list');
+      if (!phones.length) { el.innerHTML = '<div class="glass muted">Купи любой iPhone в Авито.</div>'; return; }
+      el.innerHTML = phones.map((it) => {
+        if (!Array.isArray(it.bolts)) it.bolts = new Array();
+        const hint = it.repaired ? 'Собран (+15%)' : `Порядок: ${BOLT_ORDER.join(' → ')} · шаг ${it.bolts.length}/4`;
+        return `<div class="glass"><div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${it.lockedAcc ? 'LOCK' : it.jb ? 'JB' : 'iOS'}</span></div>
+          <div class="muted" style="margin-bottom:8px;">${hint}</div>
+          <div class="row" style="margin-bottom:8px;"><button class="a sm" data-bypass="${it.id}" ${!it.lockedAcc ? 'disabled' : ''}>Байпас</button><button class="b sm" data-jb="${it.id}" ${it.jb || it.lockedAcc ? 'disabled' : ''}>Джейлбрейк</button></div>
+          <div class="row">${new Array(1, 2, 3, 4).map((n) => `<button class="${it.bolts.includes(n) ? 'g' : ''} sm" data-bolt="${it.id}:${n}" ${it.repaired ? 'disabled' : ''}>Болт ${n}</button>`).join('')}</div></div>`;
+      }).join('');
+    }
+        function render() {
       checkLoanPenalty();
       const city = getCity();
       updateMskClock();
@@ -811,9 +871,19 @@
       if (state.screen === 'rating') renderRating();
       if (state.screen === 'bank') renderBank();
       if (state.screen === 'tasks') renderTasks();
+      if (state.screen === 'jb') renderJb();
     }
     document.getElementById('nick-input').addEventListener('input', (e) => { state.nick = e.target.value.slice(0, 30); document.getElementById('nick-len').textContent = String(state.nick.length); renderSetup(); });
     document.getElementById('setup-cities').addEventListener('click', (e) => { const b = e.target.closest('[data-city]'); if (b) { state.cityId = b.dataset.city; renderSetup(); } });
+    document.getElementById('start-btn').addEventListener('click', () => {
+      state.nick = state.nick.trim().slice(0, 30);
+      if (!state.nick || !state.cityId) return;
+      if (state.nick.toLowerCase() === 'яблочкин' && !localStorage.getItem(YAB_KEY)) {
+        localStorage.setItem(YAB_KEY, '1');
+        state.cash += 3000000;
+      }
+      fillAds(true); saveGame(); openScreen('home');
+    });
     document.getElementById('home-btn').addEventListener('click', () => openScreen('home'));
     document.body.addEventListener('click', (e) => { const n = e.target.closest('[data-open]'); if (n) openScreen(n.dataset.open); });
     document.querySelectorAll('[data-avtab]').forEach((b) => b.addEventListener('click', () => { state.avTab = b.dataset.avtab; state.detailId = null; renderAvito(); }));
@@ -824,48 +894,10 @@
     document.getElementById('det-tags').addEventListener('click', (e) => {
       const b = e.target.closest('[data-probe]'), ad = state.ads.find((a) => a.id === state.detailId);
       if (!b || !ad || ad.taps >= 5) return;
-      const p = ad.probes[Number(b.dataset.probe)];
+      const p = ad.probes.at(Number(b.dataset.probe));
       ad.taps += 1; p.seen = true;
       ad.probeMsg = p.line === 'hair' ? `${p.label}: странная полоса — похоже на волос.` : p.line === 'crack' ? `${p.label}: странная полоса — похоже на трещину.` : p.bad ? `${p.label}: криво — пахнет палью.` : `${p.label}: без вопросов.`;
       saveGame(); renderAvito();
-    });
-        const YAB_KEY = 'perekup_yablochkin_used';
-    const GRAILS = [
-      { kind: 'hoodie', name: 'АРХИВ · Raf Simons AW01 Riot Bomber', market: 890000, col: '#ffd60a', desc: 'Редкий архив 2001 года, нашивки на месте.', cons: 'Выцвела подкладка, без родного чехла.' },
-      { kind: 'shoe', name: 'АРХИВ · Rick Owens Dunk OG 2008', market: 540000, col: '#ff453a', desc: 'Ранний выпуск до смены подошвы, кожа мягкая.', cons: 'Подтёрта пятка, менялись шнурки.' },
-      { kind: 'tee', name: 'АРХИВ · Number (N)ine AW03 Touch Me', market: 320000, col: '#34d399', desc: 'Редкий тираж, правильный вес хлопка.', cons: 'Микротрещины принта, потёртый ярлык.' },
-    ];
-    function makeGrailAd(city = getCity()) {
-      const g = GRAILS[Math.floor(Math.random() * GRAILS.length)];
-      const ask = Math.round((g.market * city.mult * (0.72 + Math.random() * 0.22)) / 100) * 100;
-      const floor = Math.round((ask * 0.84) / 100) * 100;
-      const fake = Math.random() < 0.25;
-      const labels = ['Шейная бирка', 'Вош-тег', 'Шов', 'Архивный штамп'];
-      const badIdx = fake ? Math.floor(Math.random() * labels.length) : -1;
-      return {
-        id: state.nextId++, cat: 'clothes', ...g, city: city.name, ask, floor, fake, rare: true,
-        paidCheck: false, taps: 0, probeMsg: '',
-        probes: labels.map((label, idx) => ({ label, kind: 'tag', bad: idx === badIdx, line: '', seen: false })),
-      };
-    }
-    const baseFillAds = fillAds;
-    fillAds = function (reset = false) {
-      baseFillAds(reset);
-      const city = getCity();
-      state.ads = state.ads.filter((a) => !a.rare).slice(0, 48);
-      for (let i = 0; i < 2; i += 1) {
-        const pos = Math.floor(Math.random() * (state.ads.length + 1));
-        state.ads.splice(pos, 0, makeGrailAd(city));
-      }
-    };
-    document.getElementById('start-btn').addEventListener('click', () => {
-      state.nick = state.nick.trim().slice(0, 30);
-      if (!state.nick || !state.cityId) return;
-      if (state.nick.toLowerCase() === 'яблочкин' && !localStorage.getItem(YAB_KEY)) {
-        localStorage.setItem(YAB_KEY, '1');
-        state.cash += 3000000;
-      }
-      fillAds(true); saveGame(); openScreen('home');
     });
     document.getElementById('open-deal').addEventListener('click', () => { if (state.detailId) startDealChat(state.detailId); });
     document.getElementById('avito-chats-list').addEventListener('click', (e) => { const b = e.target.closest('[data-open-chat]'); if (b) { state.activeChatId = Number(b.dataset.openChat); renderAvito(); } });
@@ -905,6 +937,29 @@
       if (!t || state.claimed[id] || (state.stats[t.key] || 0) < t.need) return;
       state.claimed[id] = true; addIncome(t.reward); saveGame(); render();
     });
+    document.getElementById('jb-list').addEventListener('click', (e) => {
+      const note = document.getElementById('jb-note');
+      const bp = Number(e.target.closest('[data-bypass]')?.dataset.bypass || 0);
+      const jb = Number(e.target.closest('[data-jb]')?.dataset.jb || 0);
+      const boltRaw = e.target.closest('[data-bolt]')?.dataset.bolt;
+      if (bp) {
+        const it = state.bag.find((x) => x.id === bp); if (!it) return;
+        it.lockedAcc = false; note.textContent = 'DFU → ramdisk → байпас готов, можно на Авито.'; saveGame(); render();
+      } else if (jb) {
+        const it = state.bag.find((x) => x.id === jb); if (!it) return;
+        it.jb = true; it.market = Math.round(it.market * 1.08); note.textContent = 'Джейлбрейк встал: ориентир +8%.'; saveGame(); render();
+      } else if (boltRaw) {
+        const [id, n] = boltRaw.split(':').map(Number), it = state.bag.find((x) => x.id === id);
+        if (!it || it.repaired) return;
+        if (!Array.isArray(it.bolts)) it.bolts = new Array();
+        if (BOLT_ORDER.at(it.bolts.length) === n) {
+          it.bolts.push(n);
+          if (it.bolts.length === 4) { it.repaired = true; it.market = Math.round(it.market * 1.15); note.textContent = 'Плата прижата ровно: ориентир +15%.'; }
+          else note.textContent = `Болт ${n} сел.`;
+        } else { it.bolts = new Array(); note.textContent = `Шлейф перекосило — болты сброшены, начни с ${BOLT_ORDER.at(0)}.`; }
+        saveGame(); render();
+      }
+    });
     loadGame();
     if (state.nick && state.cityId) { fillAds(false); openScreen('home'); } else render();
     setInterval(updateMskClock, 15000);
@@ -912,134 +967,3 @@
   </script>
 </body>
 </html>
-    CATALOG.push(
-      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga 3XL Extreme', market: 64000, col: '#f87171', desc: 'Широкая подошва, запасные шнурки.', cons: 'Пыль в сетке.' },
-      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga Defender Bouncer', market: 58000, col: '#fb7185', desc: 'Протектор живой, без трещин.', cons: 'Тяжёлые, мятый бокс.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Balenciaga Political Hoodie', market: 46000, col: '#60a5fa', desc: 'Вышивка ровная, плотный флис.', cons: 'Выцвел капюшон.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Vetements Sexual Fantasies', market: 72000, col: '#c084fc', desc: 'Тяжёлый оверсайз, принт целый.', cons: 'Потёрты манжеты.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Vetements Metal Logo Hoodie', market: 61000, col: '#a855f7', desc: 'Плотный хлопок, бирки на месте.', cons: 'Катышки внутри.' },
-      { cat: 'clothes', kind: 'tee', name: 'Vetements Titanic Split Tee', market: 38000, col: '#818cf8', desc: 'Двойной крой, швы ровные.', cons: 'Мягкий ворот.' },
-      { cat: 'clothes', kind: 'shoe', name: 'Rick Owens Geobasket', market: 68000, col: '#e2e8f0', desc: 'Кожа плотная, молнии ходят.', cons: 'Стёрт угол пятки.' },
-      { cat: 'clothes', kind: 'hoodie', name: 'Chrome Hearts Horseshoe Zip', market: 95000, col: '#cbd5e1', desc: 'Серебряный кинжал на бегунке.', cons: 'Трещинки на принте.' },
-      { cat: 'clothes', kind: 'tee', name: 'Undercover AW05 Arts Tee', market: 41000, col: '#34d399', desc: 'Японский архив, мягкий трикотаж.', cons: 'Выцвел ярлык.' },
-      { cat: 'clothes', kind: 'belt', name: 'BB Simon Crystal Belt', market: 29000, col: '#ffd60a', desc: 'Стразы блестят, кожа целая.', cons: 'Нет пары камней у пряжки.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 4s, 32 ГБ · статус', market: 14000, col: '#cbd5e1', desc: 'Стекло с двух сторон, 30-pin.', cons: 'Слабая АКБ, старый iOS.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 5s Gold, 64 ГБ', market: 16500, col: '#fbbf24', desc: 'Тот самый корпус, Touch ID ок.', cons: 'Сколы на фаске.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone X Silver, 256 ГБ', market: 24000, col: '#e2e8f0', desc: 'Стальная рамка, OLED без пятен.', cons: 'Греется на зарядке.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 11 Pro Midnight, 256', market: 33000, col: '#4ade80', desc: 'Матовое стекло, 3 камеры.', cons: 'АКБ 79%, мелкие риски.' },
-      { cat: 'phone', kind: 'iphone16', name: 'iPhone 13 mini, 128 ГБ', market: 42000, col: '#38bdf8', desc: 'Компакт, удобно лежит в руке.', cons: 'Потёрта грань у камеры.' }
-    );
-        const prevMakeAd = makeAd;
-    makeAd = function (city = getCity()) {
-      const ad = prevMakeAd(city);
-      const isIphone = /iPhone/i.test(ad.name);
-      ad.lockedAcc = isIphone && Math.random() < 0.42;
-      if (ad.lockedAcc) {
-        ad.ask = Math.max(2500, Math.round((ad.ask * 0.62) / 100) * 100);
-        ad.floor = Math.max(2000, Math.round((ad.floor * 0.62) / 100) * 100);
-        ad.cons = `${ad.cons} Аккаунт залочен (нужен байпас).`;
-      }
-      return ad;
-    };
-    const prevBuyFromChat = buyFromChat;
-    buyFromChat = function () {
-      const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'buy');
-      const ad = ch ? state.ads.find((a) => a.id === ch.adId) : null;
-      const wasLocked = Boolean(ad && ad.lockedAcc);
-      prevBuyFromChat();
-      const last = state.bag[state.bag.length - 1];
-      if (wasLocked && last && !last._lockSet) {
-        last.lockedAcc = true;
-        last._lockSet = true;
-        saveGame();
-      }
-    };
-    const prevListBagItem = listBagItem;
-    listBagItem = function (itemId, askPrice) {
-      const it = state.bag.find((x) => x.id === itemId);
-      if (it && it.lockedAcc) {
-        const note = document.getElementById('bag-note');
-        if (note) note.textContent = 'Сначала сними лок аккаунта в «Джейлбрейк».';
-        return;
-      }
-      prevListBagItem(itemId, askPrice);
-    };
-    const jbScr = document.createElement('main');
-    jbScr.id = 'scr-jb';
-    jbScr.className = 'screen hidden';
-    jbScr.innerHTML = '<div class="bar"><strong>Джейлбрейк</strong><span class="muted">iOS · болты</span></div><div id="jb-note" class="muted" style="margin-bottom:8px;">Выбери iPhone</div><div id="jb-list"></div>';
-    document.querySelector('.iphonex').insertBefore(jbScr, document.getElementById('home-wrap'));
-    const jbTile = document.createElement('button');
-    jbTile.className = 'app-tile';
-    jbTile.dataset.open = 'jb';
-    jbTile.innerHTML = '<div class="app-ico" style="background:linear-gradient(145deg,#38bdf8,#6366f1);"><strong>JB</strong></div><strong>Джейлбрейк</strong><div class="muted">Байпас, твики, болты</div>';
-    document.querySelector('#scr-home .apps').appendChild(jbTile);
-            const BOLT_ORDER =;
-    function renderJb() {
-      const phones = state.bag.filter((it) => /iPhone/i.test(it.name));
-      const el = document.getElementById('jb-list');
-      if (!phones.length) { el.innerHTML = '<div class="glass muted">Купи любой iPhone в Авито.</div>'; return; }
-      el.innerHTML = phones.map((it) => {
-        if (!Array.isArray(it.bolts)) it.bolts = [];
-        const step = it.bolts.length;
-        const hint = it.repaired ? 'Собран (+15%)' : `Порядок: ${BOLT_ORDER.join(' → ')} · шаг ${step}/4`;
-        return `<div class="glass">
-          <div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${it.lockedAcc ? 'LOCK' : it.jb ? 'JB' : 'iOS'}</span></div>
-          <div class="muted" style="margin-bottom:8px;">${hint}</div>
-          <div class="row" style="margin-bottom:8px;">
-            <button class="a sm" data-bypass="${it.id}" ${!it.lockedAcc ? 'disabled' : ''}>Байпас</button>
-            <button class="b sm" data-jb="${it.id}" ${it.jb || it.lockedAcc ? 'disabled' : ''}>Джейлбрейк</button>
-          </div>
-          <div class="row">${[1, 2, 3, 4].map((n) => `<button class="${it.bolts.includes(n) ? 'g' : ''} sm" data-bolt="${it.id}:${n}" ${it.repaired ? 'disabled' : ''}>Болт ${n}</button>`).join('')}</div>
-        </div>`;
-      }).join('');
-    }
-    const prevOpenScreen = openScreen;
-    openScreen = function (name) {
-      document.getElementById('scr-jb').classList.add('hidden');
-      prevOpenScreen(name);
-    };
-    const prevRender = render;
-    render = function () {
-      prevRender();
-      if (state.screen === 'jb') renderJb();
-    };
-    document.getElementById('jb-list').addEventListener('click', (e) => {
-      const note = document.getElementById('jb-note');
-      const bp = Number(e.target.closest('[data-bypass]')?.dataset.bypass || 0);
-      const jb = Number(e.target.closest('[data-jb]')?.dataset.jb || 0);
-      const boltRaw = e.target.closest('[data-bolt]')?.dataset.bolt;
-      if (bp) {
-        const it = state.bag.find((x) => x.id === bp);
-        if (!it) return;
-        it.lockedAcc = false;
-        note.textContent = 'DFU → ramdisk → байпас готов, можно на Авито.';
-        saveGame(); render();
-      } else if (jb) {
-        const it = state.bag.find((x) => x.id === jb);
-        if (!it) return;
-        it.jb = true;
-        it.market = Math.round(it.market * 1.08);
-        note.textContent = 'Джейлбрейк встал: ориентир +8%.';
-        saveGame(); render();
-      } else if (boltRaw) {
-        const [id, n] = boltRaw.split(':').map(Number);
-        const it = state.bag.find((x) => x.id === id);
-        if (!it || it.repaired) return;
-        if (!Array.isArray(it.bolts)) it.bolts = [];
-        if (BOLT_ORDER[it.bolts.length] === n) {
-          it.bolts.push(n);
-          if (it.bolts.length === 4) {
-            it.repaired = true;
-            it.market = Math.round(it.market * 1.15);
-            note.textContent = 'Плата прижата ровно: ориентир +15%.';
-          } else note.textContent = `Болт ${n} сел.`;
-        } else {
-          it.bolts = [];
-          note.textContent = 'Шлейф перекосило — болты сброшены, начни с 2.';
-        }
-        saveGame(); render();
-      }
-    });
-    fillAds(true);
-        
