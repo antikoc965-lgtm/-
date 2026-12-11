@@ -912,3 +912,134 @@
   </script>
 </body>
 </html>
+    CATALOG.push(
+      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga 3XL Extreme', market: 64000, col: '#f87171', desc: 'Широкая подошва, запасные шнурки.', cons: 'Пыль в сетке.' },
+      { cat: 'clothes', kind: 'shoe', name: 'Balenciaga Defender Bouncer', market: 58000, col: '#fb7185', desc: 'Протектор живой, без трещин.', cons: 'Тяжёлые, мятый бокс.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Balenciaga Political Hoodie', market: 46000, col: '#60a5fa', desc: 'Вышивка ровная, плотный флис.', cons: 'Выцвел капюшон.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Vetements Sexual Fantasies', market: 72000, col: '#c084fc', desc: 'Тяжёлый оверсайз, принт целый.', cons: 'Потёрты манжеты.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Vetements Metal Logo Hoodie', market: 61000, col: '#a855f7', desc: 'Плотный хлопок, бирки на месте.', cons: 'Катышки внутри.' },
+      { cat: 'clothes', kind: 'tee', name: 'Vetements Titanic Split Tee', market: 38000, col: '#818cf8', desc: 'Двойной крой, швы ровные.', cons: 'Мягкий ворот.' },
+      { cat: 'clothes', kind: 'shoe', name: 'Rick Owens Geobasket', market: 68000, col: '#e2e8f0', desc: 'Кожа плотная, молнии ходят.', cons: 'Стёрт угол пятки.' },
+      { cat: 'clothes', kind: 'hoodie', name: 'Chrome Hearts Horseshoe Zip', market: 95000, col: '#cbd5e1', desc: 'Серебряный кинжал на бегунке.', cons: 'Трещинки на принте.' },
+      { cat: 'clothes', kind: 'tee', name: 'Undercover AW05 Arts Tee', market: 41000, col: '#34d399', desc: 'Японский архив, мягкий трикотаж.', cons: 'Выцвел ярлык.' },
+      { cat: 'clothes', kind: 'belt', name: 'BB Simon Crystal Belt', market: 29000, col: '#ffd60a', desc: 'Стразы блестят, кожа целая.', cons: 'Нет пары камней у пряжки.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 4s, 32 ГБ · статус', market: 14000, col: '#cbd5e1', desc: 'Стекло с двух сторон, 30-pin.', cons: 'Слабая АКБ, старый iOS.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 5s Gold, 64 ГБ', market: 16500, col: '#fbbf24', desc: 'Тот самый корпус, Touch ID ок.', cons: 'Сколы на фаске.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone X Silver, 256 ГБ', market: 24000, col: '#e2e8f0', desc: 'Стальная рамка, OLED без пятен.', cons: 'Греется на зарядке.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 11 Pro Midnight, 256', market: 33000, col: '#4ade80', desc: 'Матовое стекло, 3 камеры.', cons: 'АКБ 79%, мелкие риски.' },
+      { cat: 'phone', kind: 'iphone16', name: 'iPhone 13 mini, 128 ГБ', market: 42000, col: '#38bdf8', desc: 'Компакт, удобно лежит в руке.', cons: 'Потёрта грань у камеры.' }
+    );
+        const prevMakeAd = makeAd;
+    makeAd = function (city = getCity()) {
+      const ad = prevMakeAd(city);
+      const isIphone = /iPhone/i.test(ad.name);
+      ad.lockedAcc = isIphone && Math.random() < 0.42;
+      if (ad.lockedAcc) {
+        ad.ask = Math.max(2500, Math.round((ad.ask * 0.62) / 100) * 100);
+        ad.floor = Math.max(2000, Math.round((ad.floor * 0.62) / 100) * 100);
+        ad.cons = `${ad.cons} Аккаунт залочен (нужен байпас).`;
+      }
+      return ad;
+    };
+    const prevBuyFromChat = buyFromChat;
+    buyFromChat = function () {
+      const ch = state.chats.find((c) => c.id === state.activeChatId && c.side === 'buy');
+      const ad = ch ? state.ads.find((a) => a.id === ch.adId) : null;
+      const wasLocked = Boolean(ad && ad.lockedAcc);
+      prevBuyFromChat();
+      const last = state.bag[state.bag.length - 1];
+      if (wasLocked && last && !last._lockSet) {
+        last.lockedAcc = true;
+        last._lockSet = true;
+        saveGame();
+      }
+    };
+    const prevListBagItem = listBagItem;
+    listBagItem = function (itemId, askPrice) {
+      const it = state.bag.find((x) => x.id === itemId);
+      if (it && it.lockedAcc) {
+        const note = document.getElementById('bag-note');
+        if (note) note.textContent = 'Сначала сними лок аккаунта в «Джейлбрейк».';
+        return;
+      }
+      prevListBagItem(itemId, askPrice);
+    };
+    const jbScr = document.createElement('main');
+    jbScr.id = 'scr-jb';
+    jbScr.className = 'screen hidden';
+    jbScr.innerHTML = '<div class="bar"><strong>Джейлбрейк</strong><span class="muted">iOS · болты</span></div><div id="jb-note" class="muted" style="margin-bottom:8px;">Выбери iPhone</div><div id="jb-list"></div>';
+    document.querySelector('.iphonex').insertBefore(jbScr, document.getElementById('home-wrap'));
+    const jbTile = document.createElement('button');
+    jbTile.className = 'app-tile';
+    jbTile.dataset.open = 'jb';
+    jbTile.innerHTML = '<div class="app-ico" style="background:linear-gradient(145deg,#38bdf8,#6366f1);"><strong>JB</strong></div><strong>Джейлбрейк</strong><div class="muted">Байпас, твики, болты</div>';
+    document.querySelector('#scr-home .apps').appendChild(jbTile);
+            const BOLT_ORDER =;
+    function renderJb() {
+      const phones = state.bag.filter((it) => /iPhone/i.test(it.name));
+      const el = document.getElementById('jb-list');
+      if (!phones.length) { el.innerHTML = '<div class="glass muted">Купи любой iPhone в Авито.</div>'; return; }
+      el.innerHTML = phones.map((it) => {
+        if (!Array.isArray(it.bolts)) it.bolts = [];
+        const step = it.bolts.length;
+        const hint = it.repaired ? 'Собран (+15%)' : `Порядок: ${BOLT_ORDER.join(' → ')} · шаг ${step}/4`;
+        return `<div class="glass">
+          <div class="bar" style="margin-bottom:4px;"><strong>${it.name}</strong><span>${it.lockedAcc ? 'LOCK' : it.jb ? 'JB' : 'iOS'}</span></div>
+          <div class="muted" style="margin-bottom:8px;">${hint}</div>
+          <div class="row" style="margin-bottom:8px;">
+            <button class="a sm" data-bypass="${it.id}" ${!it.lockedAcc ? 'disabled' : ''}>Байпас</button>
+            <button class="b sm" data-jb="${it.id}" ${it.jb || it.lockedAcc ? 'disabled' : ''}>Джейлбрейк</button>
+          </div>
+          <div class="row">${[1, 2, 3, 4].map((n) => `<button class="${it.bolts.includes(n) ? 'g' : ''} sm" data-bolt="${it.id}:${n}" ${it.repaired ? 'disabled' : ''}>Болт ${n}</button>`).join('')}</div>
+        </div>`;
+      }).join('');
+    }
+    const prevOpenScreen = openScreen;
+    openScreen = function (name) {
+      document.getElementById('scr-jb').classList.add('hidden');
+      prevOpenScreen(name);
+    };
+    const prevRender = render;
+    render = function () {
+      prevRender();
+      if (state.screen === 'jb') renderJb();
+    };
+    document.getElementById('jb-list').addEventListener('click', (e) => {
+      const note = document.getElementById('jb-note');
+      const bp = Number(e.target.closest('[data-bypass]')?.dataset.bypass || 0);
+      const jb = Number(e.target.closest('[data-jb]')?.dataset.jb || 0);
+      const boltRaw = e.target.closest('[data-bolt]')?.dataset.bolt;
+      if (bp) {
+        const it = state.bag.find((x) => x.id === bp);
+        if (!it) return;
+        it.lockedAcc = false;
+        note.textContent = 'DFU → ramdisk → байпас готов, можно на Авито.';
+        saveGame(); render();
+      } else if (jb) {
+        const it = state.bag.find((x) => x.id === jb);
+        if (!it) return;
+        it.jb = true;
+        it.market = Math.round(it.market * 1.08);
+        note.textContent = 'Джейлбрейк встал: ориентир +8%.';
+        saveGame(); render();
+      } else if (boltRaw) {
+        const [id, n] = boltRaw.split(':').map(Number);
+        const it = state.bag.find((x) => x.id === id);
+        if (!it || it.repaired) return;
+        if (!Array.isArray(it.bolts)) it.bolts = [];
+        if (BOLT_ORDER[it.bolts.length] === n) {
+          it.bolts.push(n);
+          if (it.bolts.length === 4) {
+            it.repaired = true;
+            it.market = Math.round(it.market * 1.15);
+            note.textContent = 'Плата прижата ровно: ориентир +15%.';
+          } else note.textContent = `Болт ${n} сел.`;
+        } else {
+          it.bolts = [];
+          note.textContent = 'Шлейф перекосило — болты сброшены, начни с 2.';
+        }
+        saveGame(); render();
+      }
+    });
+    fillAds(true);
+        
